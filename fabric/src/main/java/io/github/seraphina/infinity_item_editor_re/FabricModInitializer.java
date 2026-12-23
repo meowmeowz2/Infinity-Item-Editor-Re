@@ -6,7 +6,7 @@ import io.github.seraphina.infinity_item_editor_re.eventhandlers.ClientKeyMappin
 import io.github.seraphina.infinity_item_editor_re.init.CreativeTabRegistry;
 import io.github.seraphina.infinity_item_editor_re.mixin.ConnectionAccessor;
 import io.github.seraphina.infinity_item_editor_re.platform.PlatformServices;
-import net.fabricmc.api.ModInitializer;
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -21,9 +21,9 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.function.Supplier;
 
-public final class FabricModInitializer implements ModInitializer {
+public final class FabricModInitializer implements ClientModInitializer {
     @Override
-    public void onInitialize() {
+    public void onInitializeClient() {
         PlatformServices.setModDisplayNameResolver(namespace -> FabricLoader.getInstance()
                 .getModContainer(namespace)
                 .map(container -> container.getMetadata().getName()));
