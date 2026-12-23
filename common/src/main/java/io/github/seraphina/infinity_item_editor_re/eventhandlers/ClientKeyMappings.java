@@ -25,6 +25,11 @@ public final class ClientKeyMappings {
             InputConstants.KEY_G,
             CATEGORY
     );
+    public static final KeyMapping REMOVE_VOID_ITEM = new KeyMapping(
+            "key." + ModSource.MODID + ".remove_void_item",
+            InputConstants.KEY_H,
+            CATEGORY
+    );
 
     private ClientKeyMappings() {
     }

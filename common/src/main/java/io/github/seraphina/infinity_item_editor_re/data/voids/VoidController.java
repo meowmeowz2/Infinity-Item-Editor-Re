@@ -146,6 +146,21 @@ public class VoidController {
         write();
     }
 
+    public boolean removeItemStack(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+
+        for (int i = 0; i < elementList.size(); i++) {
+            if (isSameStack(elementList.get(i).getStack(), stack)) {
+                elementList.remove(i);
+                write();
+                return true;
+            }
+        }
+        return false;
+    }
+
     public NonNullList<VoidElement> getElementList() {
         return elementList;
     }

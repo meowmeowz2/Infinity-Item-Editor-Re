@@ -68,7 +68,15 @@ public final class ClientEvents {
     }
 
     public static void onClientTick(Minecraft minecraft) {
-        if (minecraft.player == null || minecraft.level == null || MinecraftCompat.screen(minecraft) != null) {
+        if (minecraft.player == null || minecraft.level == null) {
+            return;
+        }
+
+        while (ClientKeyMappings.REMOVE_VOID_ITEM.consumeClick()) {
+            removeHoveredVoidItem(minecraft);
+        }
+
+        if (MinecraftCompat.screen(minecraft) != null) {
             return;
         }
 
@@ -134,6 +142,25 @@ public final class ClientEvents {
                 super.channelRead(context, message);
             }
         });
+    }
+
+    private static void removeHoveredVoidItem(Minecraft minecraft) {
+        if (!(MinecraftCompat.screen(minecraft) instanceof CreativeModeInventoryScreen screen)
+                || !CreativeTabRegistry.VOID.isBound()
+                || CreativeModeInventoryScreenAccessor.infinityItemEditorRe$getSelectedTab() != CreativeTabRegistry.VOID.get()) {
+            return;
+        }
+
+        Slot slot = getHoveredSlot(screen);
+        if (slot == null || !slot.hasItem() || PlayerInventorySlots.isPlayerInventorySlot(minecraft.player, slot)) {
+            return;
+        }
+
+        ItemStack stack = slot.getItem().copy();
+        if (new VoidController(stack).removeItemStack(stack)) {
+            CreativeTabRefresher.refreshVoid(minecraft);
+            minecraft.player.sendOverlayMessage(Component.literal("Removed " + stack.getHoverName().getString() + " from Void."));
+        }
     }
 
     private static boolean handleContainerKeyShortcut(Screen screen, int keyCode, int scanCode) {

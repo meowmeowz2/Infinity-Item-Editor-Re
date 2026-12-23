@@ -23,6 +23,12 @@ public final class CreativeTabRefresher {
         }
     }
 
+    public static void refreshVoid(Minecraft minecraft) {
+        if (CreativeTabRegistry.VOID.isBound()) {
+            refresh(minecraft, CreativeTabRegistry.VOID.get());
+        }
+    }
+
     public static void rebuildAllTabs(Minecraft minecraft) {
         if (minecraft == null || minecraft.player == null) return;
 

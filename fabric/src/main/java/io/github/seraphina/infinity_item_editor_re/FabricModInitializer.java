@@ -67,6 +67,7 @@ public final class FabricModInitializer implements ModInitializer {
         KeyMappingHelper.registerKeyMapping(ClientKeyMappings.OPEN_EDITOR);
         KeyMappingHelper.registerKeyMapping(ClientKeyMappings.COPY_TARGET);
         KeyMappingHelper.registerKeyMapping(ClientKeyMappings.SAVE_REALM);
+        KeyMappingHelper.registerKeyMapping(ClientKeyMappings.REMOVE_VOID_ITEM);
     }
 
     private static void registerEvents() {
