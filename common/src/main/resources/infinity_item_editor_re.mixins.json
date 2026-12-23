@@ -7,7 +7,6 @@
   ],
   "client": [
     "EditorRenderStateAccessor",
-    "AbstractContainerScreenAccessor",
     "ConnectionAccessor",
     "CreativeModeInventoryScreenAccessor",
     "SlotAccessor"
