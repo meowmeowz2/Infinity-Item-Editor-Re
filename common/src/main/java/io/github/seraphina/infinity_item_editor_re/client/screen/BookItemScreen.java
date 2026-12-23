@@ -94,7 +94,7 @@ final class BookItemScreen extends CompatScreen {
         this.backButton = addRenderableWidget(new PageButton(left + 43, 159, false, button -> pageBack(), true));
         addFormatButtons();
         updateButtonVisibility();
-        focusLine(Mth.clamp(getFocusedLineIndex(), 0, this.lineBoxes.size() - 1));
+        focusLine(Math.clamp(getFocusedLineIndex(), 0, this.lineBoxes.size() - 1));
     }
 
     @Override
@@ -239,7 +239,7 @@ final class BookItemScreen extends CompatScreen {
             this.pages.set(0, "");
         } else {
             this.pages.remove(this.currentPage);
-            this.currentPage = Mth.clamp(this.currentPage, 0, this.pages.size() - 1);
+            this.currentPage = Math.clamp(this.currentPage, 0, this.pages.size() - 1);
         }
 
         this.modified = true;
@@ -420,7 +420,7 @@ final class BookItemScreen extends CompatScreen {
         if (this.pages.isEmpty()) {
             this.pages.add("");
         }
-        this.currentPage = Mth.clamp(this.currentPage, 0, this.pages.size() - 1);
+        this.currentPage = Math.clamp(this.currentPage, 0, this.pages.size() - 1);
     }
 
     private String readPageForEditing(String raw) {

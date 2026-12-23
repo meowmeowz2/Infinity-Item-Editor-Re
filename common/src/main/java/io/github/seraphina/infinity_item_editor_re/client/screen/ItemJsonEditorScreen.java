@@ -478,8 +478,8 @@ final class ItemJsonEditorScreen extends CompatScreen {
                 moveCursorTo(0, false);
                 return;
             }
-            TextLine view = lines.get(Mth.clamp(line - 1, 0, lines.size() - 1));
-            moveCursorTo(view.beginIndex() + Mth.clamp(column - 1, 0, view.endIndex() - view.beginIndex()), false);
+            TextLine view = lines.get(Math.clamp(line - 1, 0, lines.size() - 1));
+            moveCursorTo(view.beginIndex() + Math.clamp(column - 1, 0, view.endIndex() - view.beginIndex()), false);
         }
 
         void tick() {
@@ -678,7 +678,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
             if (!isFocused() || this.completions.isEmpty()) {
                 return;
             }
-            int x = Mth.clamp(getCursorScreenX(), getX(), getX() + getWidth() - COMPLETION_WIDTH - 8);
+            int x = Math.clamp(getCursorScreenX(), getX(), getX() + getWidth() - COMPLETION_WIDTH - 8);
             int y = getCursorScreenY() + LINE_HEIGHT + 2;
             int height = this.completions.size() * COMPLETION_ROW_HEIGHT + 2;
             if (y + height > getY() + getHeight()) {
@@ -877,7 +877,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
             if (this.completions.isEmpty()) {
                 return false;
             }
-            int x = Mth.clamp(getCursorScreenX(), getX(), getX() + getWidth() - COMPLETION_WIDTH - 8);
+            int x = Math.clamp(getCursorScreenX(), getX(), getX() + getWidth() - COMPLETION_WIDTH - 8);
             int y = getCursorScreenY() + LINE_HEIGHT + 2;
             int height = this.completions.size() * COMPLETION_ROW_HEIGHT + 2;
             if (y + height > getY() + getHeight()) {
@@ -887,7 +887,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
             if (mouseX < x || mouseX > x + COMPLETION_WIDTH || mouseY < y || mouseY > y + height) {
                 return false;
             }
-            int index = Mth.clamp(((int) mouseY - y - 1) / COMPLETION_ROW_HEIGHT, 0, this.completions.size() - 1);
+            int index = Math.clamp(((int) mouseY - y - 1) / COMPLETION_ROW_HEIGHT, 0, this.completions.size() - 1);
             this.selectedCompletion = index;
             this.completionSelectionArmed = true;
             return applySelectedCompletion();
@@ -897,13 +897,13 @@ final class ItemJsonEditorScreen extends CompatScreen {
             if (this.completions.isEmpty()) {
                 return false;
             }
-            Completion completion = this.completions.get(Mth.clamp(this.selectedCompletion, 0, this.completions.size() - 1));
-            int replaceStart = Mth.clamp(completion.replaceStart(), 0, this.text.length());
-            int replaceEnd = Mth.clamp(completion.replaceEnd(), replaceStart, this.text.length());
+            Completion completion = this.completions.get(Math.clamp(this.selectedCompletion, 0, this.completions.size() - 1));
+            int replaceStart = Math.clamp(completion.replaceStart(), 0, this.text.length());
+            int replaceEnd = Math.clamp(completion.replaceEnd(), replaceStart, this.text.length());
             this.text = this.text.substring(0, replaceStart) + completion.insert() + this.text.substring(replaceEnd);
-            this.cursor = replaceStart + Mth.clamp(completion.cursorOffset(), 0, completion.insert().length());
+            this.cursor = replaceStart + Math.clamp(completion.cursorOffset(), 0, completion.insert().length());
             if (completion.selectionLength() > 0) {
-                this.selectionAnchor = Mth.clamp(this.cursor + completion.selectionLength(), 0, this.text.length());
+                this.selectionAnchor = Math.clamp(this.cursor + completion.selectionLength(), 0, this.text.length());
             } else {
                 clearSelection();
             }
@@ -934,12 +934,12 @@ final class ItemJsonEditorScreen extends CompatScreen {
                 addValueCompletions(results, request);
             }
             this.completions.addAll(results.stream().limit(MAX_COMPLETIONS).toList());
-            this.selectedCompletion = Mth.clamp(this.selectedCompletion, 0, Math.max(0, this.completions.size() - 1));
+            this.selectedCompletion = Math.clamp(this.selectedCompletion, 0, Math.max(0, this.completions.size() - 1));
         }
 
         private CompletionRequest buildCommandCompletionRequest(boolean explicit) {
             String value = this.text;
-            int cursor = Mth.clamp(this.cursor, 0, value.length());
+            int cursor = Math.clamp(this.cursor, 0, value.length());
             if (isInsideCommandString(cursor)) {
                 return null;
             }
@@ -956,7 +956,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
 
         private CompletionRequest buildCompletionRequest(boolean explicit) {
             String value = this.text;
-            int cursor = Mth.clamp(this.cursor, 0, value.length());
+            int cursor = Math.clamp(this.cursor, 0, value.length());
             int start = cursor;
             while (start > 0 && isCompletionChar(value.charAt(start - 1))) {
                 start--;
@@ -1039,7 +1039,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
             boolean inString = false;
             boolean escaped = false;
             int stringStart = -1;
-            int end = Mth.clamp(cursor, 0, value.length());
+            int end = Math.clamp(cursor, 0, value.length());
             for (int i = 0; i < end; i++) {
                 char c = value.charAt(i);
                 if (inString) {
@@ -1913,7 +1913,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
         }
 
         private void seekCursor(double mouseX, double mouseY, boolean selecting) {
-            int line = Mth.clamp((int) ((mouseY - getY() - innerPadding() + scrollAmount()) / LINE_HEIGHT),
+            int line = Math.clamp((int) ((mouseY - getY() - innerPadding() + scrollAmount()) / LINE_HEIGHT),
                     0, lineViews().size() - 1);
             TextLine view = lineView(line);
             int x = Math.max(0, (int) mouseX - getTextX());
@@ -2166,7 +2166,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
             int newCursor = this.cursor;
             int newAnchor = this.selectionAnchor;
             for (int line = lastLine; line >= firstLine; line--) {
-                TextLine view = lines.get(Mth.clamp(line, 0, lines.size() - 1));
+                TextLine view = lines.get(Math.clamp(line, 0, lines.size() - 1));
                 if (indent) {
                     updated = updated.substring(0, view.beginIndex()) + INDENT + updated.substring(view.beginIndex());
                     newCursor = adjustPositionForInsert(newCursor, view.beginIndex(), INDENT.length());
@@ -2183,8 +2183,8 @@ final class ItemJsonEditorScreen extends CompatScreen {
             }
 
             this.text = updated;
-            this.cursor = Mth.clamp(newCursor, 0, this.text.length());
-            this.selectionAnchor = newAnchor >= 0 ? Mth.clamp(newAnchor, 0, this.text.length()) : -1;
+            this.cursor = Math.clamp(newCursor, 0, this.text.length());
+            this.selectionAnchor = newAnchor >= 0 ? Math.clamp(newAnchor, 0, this.text.length()) : -1;
             notifyValueChanged();
             ensureCursorVisible();
             rebuildCompletions();
@@ -2212,7 +2212,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
                 return;
             }
             this.text = this.text.substring(0, start) + insert + this.text.substring(end);
-            this.cursor = Mth.clamp(start + cursorOffset, 0, this.text.length());
+            this.cursor = Math.clamp(start + cursorOffset, 0, this.text.length());
             clearSelection();
             notifyValueChanged();
             ensureCursorVisible();
@@ -2301,19 +2301,19 @@ final class ItemJsonEditorScreen extends CompatScreen {
             int currentLine = cursorLineIndex();
             TextLine current = lineView(currentLine);
             int column = this.cursor - current.beginIndex();
-            int targetLine = Mth.clamp(currentLine + lines, 0, lineViews().size() - 1);
+            int targetLine = Math.clamp(currentLine + lines, 0, lineViews().size() - 1);
             TextLine target = lineView(targetLine);
             moveCursorTo(target.beginIndex() + Math.min(column, target.endIndex() - target.beginIndex()), selecting);
         }
 
         private void moveCursorTo(int position, boolean selecting) {
-            int clamped = Mth.clamp(position, 0, this.text.length());
-            int currentCursor = Mth.clamp(this.cursor, 0, this.text.length());
+            int clamped = Math.clamp(position, 0, this.text.length());
+            int currentCursor = Math.clamp(this.cursor, 0, this.text.length());
             if (selecting) {
                 if (this.selectionAnchor < 0) {
                     this.selectionAnchor = currentCursor;
                 } else {
-                    this.selectionAnchor = Mth.clamp(this.selectionAnchor, 0, this.text.length());
+                    this.selectionAnchor = Math.clamp(this.selectionAnchor, 0, this.text.length());
                 }
             } else {
                 clearSelection();
@@ -2335,7 +2335,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
         }
 
         private int previousWord(int position) {
-            int index = Mth.clamp(position, 0, this.text.length());
+            int index = Math.clamp(position, 0, this.text.length());
             while (index > 0 && Character.isWhitespace(this.text.charAt(index - 1))) {
                 index--;
             }
@@ -2346,7 +2346,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
         }
 
         private int nextWord(int position) {
-            int index = Mth.clamp(position, 0, this.text.length());
+            int index = Math.clamp(position, 0, this.text.length());
             while (index < this.text.length() && isCompletionChar(this.text.charAt(index))) {
                 index++;
             }
@@ -2372,18 +2372,18 @@ final class ItemJsonEditorScreen extends CompatScreen {
 
         private boolean hasSelection() {
             return this.selectionAnchor >= 0
-                    && Mth.clamp(this.selectionAnchor, 0, this.text.length()) != Mth.clamp(this.cursor, 0, this.text.length());
+                    && Math.clamp(this.selectionAnchor, 0, this.text.length()) != Math.clamp(this.cursor, 0, this.text.length());
         }
 
         private int selectionStart() {
-            int cursor = Mth.clamp(this.cursor, 0, this.text.length());
-            int anchor = Mth.clamp(this.selectionAnchor, 0, this.text.length());
+            int cursor = Math.clamp(this.cursor, 0, this.text.length());
+            int anchor = Math.clamp(this.selectionAnchor, 0, this.text.length());
             return hasSelection() ? Math.min(anchor, cursor) : cursor;
         }
 
         private int selectionEnd() {
-            int cursor = Mth.clamp(this.cursor, 0, this.text.length());
-            int anchor = Mth.clamp(this.selectionAnchor, 0, this.text.length());
+            int cursor = Math.clamp(this.cursor, 0, this.text.length());
+            int anchor = Math.clamp(this.selectionAnchor, 0, this.text.length());
             return hasSelection() ? Math.max(anchor, cursor) : cursor;
         }
 
@@ -2392,9 +2392,9 @@ final class ItemJsonEditorScreen extends CompatScreen {
         }
 
         private void normalizeCursorAndSelection() {
-            this.cursor = Mth.clamp(this.cursor, 0, this.text.length());
+            this.cursor = Math.clamp(this.cursor, 0, this.text.length());
             if (this.selectionAnchor >= 0) {
-                this.selectionAnchor = Mth.clamp(this.selectionAnchor, 0, this.text.length());
+                this.selectionAnchor = Math.clamp(this.selectionAnchor, 0, this.text.length());
                 if (this.selectionAnchor == this.cursor) {
                     clearSelection();
                 }
@@ -2431,7 +2431,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
         }
 
         private int lineStartAt(int position) {
-            int index = Mth.clamp(position, 0, this.text.length());
+            int index = Math.clamp(position, 0, this.text.length());
             while (index > 0 && this.text.charAt(index - 1) != '\n') {
                 index--;
             }
@@ -2440,7 +2440,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
 
         private int lineIndexAt(int position) {
             int line = 0;
-            int clamped = Mth.clamp(position, 0, this.text.length());
+            int clamped = Math.clamp(position, 0, this.text.length());
             for (int i = 0; i < clamped; i++) {
                 if (this.text.charAt(i) == '\n') {
                     line++;
@@ -2482,7 +2482,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
         private boolean isInsideString(int position) {
             boolean inside = false;
             boolean escaped = false;
-            int clamped = Mth.clamp(position, 0, this.text.length());
+            int clamped = Math.clamp(position, 0, this.text.length());
             for (int i = 0; i < clamped; i++) {
                 char c = this.text.charAt(i);
                 if (escaped) {
@@ -2500,7 +2500,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
             boolean inQuote = false;
             char quote = '\0';
             boolean escaped = false;
-            int clamped = Mth.clamp(position, 0, this.text.length());
+            int clamped = Math.clamp(position, 0, this.text.length());
             int lineStart = lineStartAt(clamped);
             for (int i = lineStart; i < clamped; i++) {
                 char c = this.text.charAt(i);
@@ -2522,7 +2522,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
         }
 
         private char previousNonWhitespaceBefore(int position) {
-            int index = Mth.clamp(position, 0, this.text.length()) - 1;
+            int index = Math.clamp(position, 0, this.text.length()) - 1;
             while (index >= 0 && Character.isWhitespace(this.text.charAt(index))) {
                 index--;
             }
@@ -2530,7 +2530,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
         }
 
         private char nextNonWhitespaceAfter(int position) {
-            int index = Mth.clamp(position, 0, this.text.length());
+            int index = Math.clamp(position, 0, this.text.length());
             while (index < this.text.length() && Character.isWhitespace(this.text.charAt(index))) {
                 index++;
             }
@@ -2614,7 +2614,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
         }
 
         private boolean isCommandCompletionBoundary(int cursor) {
-            int clamped = Mth.clamp(cursor, 0, this.text.length());
+            int clamped = Math.clamp(cursor, 0, this.text.length());
             if (isInsideString(clamped)) {
                 return false;
             }
@@ -2627,7 +2627,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
         }
 
         private List<String> commandTokensBefore(int position) {
-            int end = Mth.clamp(position, 0, this.text.length());
+            int end = Math.clamp(position, 0, this.text.length());
             int lineStart = lineStartAt(end);
             List<String> tokens = new ArrayList<>();
             StringBuilder token = new StringBuilder();
@@ -2926,7 +2926,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
             if (lines.isEmpty()) {
                 return new TextLine(0, 0);
             }
-            return lines.get(Mth.clamp(line, 0, lines.size() - 1));
+            return lines.get(Math.clamp(line, 0, lines.size() - 1));
         }
 
         private TextLine selectedLine() {

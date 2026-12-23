@@ -66,7 +66,7 @@ final class ItemCommandBlockEditorScreen extends CompatScreen {
     protected void init() {
         if (this.supportsCommandBlockOptions) {
             int optionGap = 4;
-            int optionWidth = Mth.clamp((this.width - EDITOR_MARGIN * 2 - optionGap) / 2, 104, 160);
+            int optionWidth = Math.clamp((this.width - EDITOR_MARGIN * 2 - optionGap) / 2, 104, 160);
             int totalWidth = optionWidth * 2 + optionGap;
             int optionX = (this.width - totalWidth) / 2;
             this.conditionButton = addRenderableWidget(new InfinityEditorButton(optionX, OPTIONS_Y, optionWidth, BUTTON_HEIGHT,
@@ -90,7 +90,7 @@ final class ItemCommandBlockEditorScreen extends CompatScreen {
         this.commandBox.setFocused(true);
 
         int buttons = 4;
-        int buttonWidth = Mth.clamp((this.width - EDITOR_MARGIN * 2 - (buttons - 1) * 4) / buttons, 58, 86);
+        int buttonWidth = Math.clamp((this.width - EDITOR_MARGIN * 2 - (buttons - 1) * 4) / buttons, 58, 86);
         int totalWidth = buttonWidth * buttons + (buttons - 1) * 4;
         int x = (this.width - totalWidth) / 2;
         int buttonY = this.height - 28;

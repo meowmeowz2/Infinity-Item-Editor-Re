@@ -131,7 +131,7 @@ public final class ModernUi {
         }
 
         int maxRadius = Math.min((x2 - x1) / 2, (y2 - y1) / 2);
-        radius = Mth.clamp(radius, 0, Math.max(0, maxRadius));
+        radius = Math.clamp(radius, 0, Math.max(0, maxRadius));
         if (radius <= 1) {
             guiGraphics.fill(x1, y1, x2, y2, color);
             return;
@@ -235,7 +235,7 @@ public final class ModernUi {
     }
 
     public static int lerpColor(int from, int to, float amount) {
-        amount = Mth.clamp(amount, 0.0F, 1.0F);
+        amount = Math.clamp(amount, 0.0F, 1.0F);
         int a = Mth.lerpInt(amount, from >>> 24 & 255, to >>> 24 & 255);
         int r = Mth.lerpInt(amount, from >>> 16 & 255, to >>> 16 & 255);
         int g = Mth.lerpInt(amount, from >>> 8 & 255, to >>> 8 & 255);

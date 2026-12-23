@@ -332,7 +332,7 @@ public class ItemEditorScreen extends ItemEditorScreenRendering {
         if (this.activePanel == Panel.NBT_ADVANCED) {
             int rows = buildNbtRows().size();
             int visible = getNbtAdvancedVisibleRows();
-            this.advancedScroll = Mth.clamp(this.advancedScroll - (int) Math.signum(scrollY), 0, Math.max(0, rows - visible));
+            this.advancedScroll = Math.clamp(this.advancedScroll - (int) Math.signum(scrollY), 0, Math.max(0, rows - visible));
             return true;
         }
 

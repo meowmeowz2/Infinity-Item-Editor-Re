@@ -218,7 +218,7 @@ public final class ClientCreativeTabData {
                 ItemStack star = new ItemStack(Items.FIREWORK_STAR);
                 CompoundTag explosion = ItemStackNbt.getOrCreateElement(star, "Explosion");
                 explosion.putByte("Type", (byte) getFireworkShape(type).getId());
-                explosion.putIntArray("Colors", new int[]{color.getFireworkColor()});
+                explosion.putIntArray("Colors", new int[]{FireworkExplosion.defaultFireworkTint(color)});
                 addUnique(stacks, star);
             }
         }

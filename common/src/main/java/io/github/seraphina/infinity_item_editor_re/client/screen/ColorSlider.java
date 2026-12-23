@@ -16,18 +16,18 @@ class ColorSlider extends AbstractSliderButton {
     private float hoverAmount;
 
     ColorSlider(int x, int y, int width, int height, Component label, int value, IntConsumer responder) {
-        super(x, y, width, height, Component.empty(), Mth.clamp(value, 0, 255) / 255.0D);
+        super(x, y, width, height, Component.empty(), Math.clamp(value, 0, 255) / 255.0D);
         this.label = label;
         this.responder = responder;
         updateMessage();
     }
 
     int getIntValue() {
-        return Mth.clamp((int) Math.round(this.value * 255.0D), 0, 255);
+        return Math.clamp((int) Math.round(this.value * 255.0D), 0, 255);
     }
 
     void setIntValue(int value) {
-        this.value = Mth.clamp(value, 0, 255) / 255.0D;
+        this.value = Math.clamp(value, 0, 255) / 255.0D;
         updateMessage();
     }
 
