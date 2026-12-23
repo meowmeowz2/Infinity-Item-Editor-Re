@@ -117,7 +117,7 @@ public final class ClientEvents {
         message.visit((style, text) -> {
             handleHoverItem(minecraft, style);
             return Optional.empty();
-        }, Style.EMPTY);
+        }, Optional.empty(), Style.EMPTY);
     }
 
     public static void onServerConnection(Channel channel) {
@@ -146,7 +146,7 @@ public final class ClientEvents {
             return false;
         }
 
-        Slot slot = containerScreen.getSlotUnderMouse();
+        Slot slot = containerScreen.getRawHoveredSlot();
         if (slot == null) {
             return false;
         }
@@ -157,10 +157,10 @@ public final class ClientEvents {
         if (CompatScreen.isPaste(keyCode)) {
             return pasteHoveredStack(minecraft, slot);
         }
-        if (ClientKeyMappings.OPEN_EDITOR.matches(new KeyEvent(keyCode, scanCode, 0))) {
+        if (ClientKeyMappings.OPEN_EDITOR.matches(new KeyEvent(keyCode, scanCode, 0, false))) {
             return openHoveredSlotEditor(minecraft, containerScreen, slot);
         }
-        if (ClientKeyMappings.SAVE_REALM.matches(new KeyEvent(keyCode, scanCode, 0))) {
+        if (ClientKeyMappings.SAVE_REALM.matches(new KeyEvent(keyCode, scanCode, 0, false))) {
             return saveHoveredStack(minecraft, screen, slot);
         }
         return false;
@@ -176,7 +176,7 @@ public final class ClientEvents {
             return false;
         }
 
-        Slot slot = ((AbstractContainerScreenAccessor) containerScreen).infinityItemEditorRe$getHoveredSlot();
+        Slot slot = containerScreen.getRawHoveredSlot();
         if (slot == null) {
             return false;
         }

@@ -136,7 +136,7 @@ public final class ComponentCompat {
             }
             result.append(text);
             return Optional.empty();
-        }, Style.EMPTY);
+        }, Optional.empty(), Style.EMPTY);
         return result.toString();
     }
 
