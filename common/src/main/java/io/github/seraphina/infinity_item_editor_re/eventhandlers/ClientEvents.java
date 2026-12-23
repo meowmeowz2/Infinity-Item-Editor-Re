@@ -75,6 +75,10 @@ public final class ClientEvents {
         while (ClientKeyMappings.REMOVE_VOID_ITEM.consumeClick()) {
             removeHoveredVoidItem(minecraft);
         }
+        while (ClientKeyMappings.REFRESH_VOID_TAB.consumeClick()) {
+            CreativeTabRefresher.refreshVoid(minecraft);
+            minecraft.player.sendOverlayMessage(Component.literal("Void tab refreshed."));
+        }
 
         if (MinecraftCompat.screen(minecraft) != null) {
             return;
@@ -148,11 +152,13 @@ public final class ClientEvents {
         if (!(MinecraftCompat.screen(minecraft) instanceof CreativeModeInventoryScreen screen)
                 || !CreativeTabRegistry.VOID.isBound()
                 || CreativeModeInventoryScreenAccessor.infinityItemEditorRe$getSelectedTab() != CreativeTabRegistry.VOID.get()) {
+            minecraft.player.sendOverlayMessage(Component.literal("Open the Void tab and hover an item first."));
             return;
         }
 
         Slot slot = getHoveredSlot(screen);
         if (slot == null || !slot.hasItem() || PlayerInventorySlots.isPlayerInventorySlot(minecraft.player, slot)) {
+            minecraft.player.sendOverlayMessage(Component.literal("Hover an item stored in the Void tab."));
             return;
         }
 
@@ -160,6 +166,8 @@ public final class ClientEvents {
         if (new VoidController(stack).removeItemStack(stack)) {
             CreativeTabRefresher.refreshVoid(minecraft);
             minecraft.player.sendOverlayMessage(Component.literal("Removed " + stack.getHoverName().getString() + " from Void."));
+        } else {
+            minecraft.player.sendOverlayMessage(Component.literal("Could not find that item in Void storage."));
         }
     }
 
