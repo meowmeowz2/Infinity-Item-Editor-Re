@@ -152,22 +152,25 @@ public final class ClientEvents {
         if (!(MinecraftCompat.screen(minecraft) instanceof CreativeModeInventoryScreen screen)
                 || !CreativeTabRegistry.VOID.isBound()
                 || CreativeModeInventoryScreenAccessor.infinityItemEditorRe$getSelectedTab() != CreativeTabRegistry.VOID.get()) {
-            minecraft.player.sendOverlayMessage(Component.literal("Open the Void tab and hover an item first."));
+            minecraft.player.sendOverlayMessage(Component.literal("Open the Void tab and pick up an item first."));
             return;
         }
 
-        Slot slot = getHoveredSlot(screen);
-        if (slot == null || !slot.hasItem() || PlayerInventorySlots.isPlayerInventorySlot(minecraft.player, slot)) {
-            minecraft.player.sendOverlayMessage(Component.literal("Hover an item stored in the Void tab."));
+        // In the creative inventory, the carried stack is the item currently attached to the cursor.
+        ItemStack carriedStack = screen.getMenu().getCarried();
+        if (carriedStack.isEmpty()) {
+            minecraft.player.sendOverlayMessage(Component.literal("Pick up an item from the Void tab before pressing H."));
             return;
         }
 
-        ItemStack stack = slot.getItem().copy();
-        if (new VoidController(stack).removeItemStack(stack)) {
+        ItemStack stackToRemove = carriedStack.copy();
+        if (new VoidController(stackToRemove).removeItemStack(stackToRemove)) {
+            // Clear the cursor so the removed item is not left attached to it.
+            screen.getMenu().setCarried(ItemStack.EMPTY);
             CreativeTabRefresher.refreshVoid(minecraft);
-            minecraft.player.sendOverlayMessage(Component.literal("Removed " + stack.getHoverName().getString() + " from Void."));
+            minecraft.player.sendOverlayMessage(Component.literal("Removed " + stackToRemove.getHoverName().getString() + " from Void."));
         } else {
-            minecraft.player.sendOverlayMessage(Component.literal("Could not find that item in Void storage."));
+            minecraft.player.sendOverlayMessage(Component.literal("That cursor item could not be found in Void storage."));
         }
     }
 
