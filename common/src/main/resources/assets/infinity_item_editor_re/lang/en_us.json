@@ -1091,5 +1091,6 @@
   "screen.infinity_item_editor_re.special_components.error.attribute_format": "Attribute entries must use attribute|value|operation|slot",
   "screen.infinity_item_editor_re.special_components.error.pattern_format": "Banner pattern entries must use pattern:color",
   "screen.infinity_item_editor_re.special_components.error.uuid_format": "Invalid UUID format",
-  "key.infinity_item_editor_re.remove_void_item": "Remove Item from Void"
+  "key.infinity_item_editor_re.remove_void_item": "Remove Item from Void",
+  "key.infinity_item_editor_re.refresh_void_tab": "Refresh Void Tab"
 }
