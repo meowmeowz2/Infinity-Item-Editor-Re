@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.alchemy.Potion;
 import io.github.seraphina.infinity_item_editor_re.util.PotionCompat;
 import net.minecraft.world.item.alchemy.Potions;
@@ -74,7 +74,7 @@ public final class CreativeTabRegistry {
     }
 
     private static CreativeModeTab registerTab(String name, ItemStack icon, CreativeModeTab.DisplayItemsGenerator generator) {
-        return Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(ModSource.MODID, name),
+        return Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(ModSource.MODID, name),
                 searchTab(name, () -> icon, generator));
     }
 
@@ -326,7 +326,7 @@ public final class CreativeTabRegistry {
         Set<Item> categorizedItems = new HashSet<>();
         for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
             var tabKey = BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(tab);
-            if (tabKey.isPresent() && ModSource.MODID.equals(tabKey.get().location().getNamespace())) {
+            if (tabKey.isPresent() && ModSource.MODID.equals(tabKey.get().identifier().getNamespace())) {
                 continue;
             }
 

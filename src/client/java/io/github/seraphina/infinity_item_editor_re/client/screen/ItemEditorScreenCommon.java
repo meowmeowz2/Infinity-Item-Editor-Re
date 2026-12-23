@@ -29,7 +29,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -562,7 +562,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
     }
 
     protected void readMainFieldsFromStack(ItemStack stack) {
-        ResourceLocation id = CompatRegistries.ITEMS.getKey(stack.getItem());
+        Identifier id = CompatRegistries.ITEMS.getKey(stack.getItem());
         this.itemIdValue = id == null ? "air" : stripMinecraftNamespace(id);
         this.countValue = Integer.toString(Math.max(1, stack.getCount()));
         this.damageValue = Integer.toString(Math.max(0, Math.min(getDamageMaxForField(stack), stack.getDamageValue())));
@@ -790,7 +790,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
         }
 
         EntityType<?> type = getCurrentSpawnEggEntityType(stack);
-        ResourceLocation id = type == null ? null : CompatRegistries.ENTITY_TYPES.getKey(type);
+        Identifier id = type == null ? null : CompatRegistries.ENTITY_TYPES.getKey(type);
         if (id == null) {
             clampSpawnEggEntitySelection(getFilteredSpawnEggEntities());
             return;
@@ -1028,7 +1028,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
         return value.contains(":") ? value : "minecraft:" + value;
     }
 
-    protected static String stripMinecraftNamespace(ResourceLocation id) {
+    protected static String stripMinecraftNamespace(Identifier id) {
         return "minecraft".equals(id.getNamespace()) ? id.getPath() : id.toString();
     }
 
@@ -1330,9 +1330,9 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
                 : Enchantment.getFullname(holder, entry.level()).getString();
     }
 
-    protected static int findEnchantmentIndex(ListTag enchantments, ResourceLocation id) {
+    protected static int findEnchantmentIndex(ListTag enchantments, Identifier id) {
         for (int i = 0; i < enchantments.size(); i++) {
-            ResourceLocation storedId = ResourceLocation.tryParse(enchantments.getCompound(i).getString("id"));
+            Identifier storedId = Identifier.tryParse(enchantments.getCompound(i).getString("id"));
             if (id.equals(storedId)) {
                 return i;
             }

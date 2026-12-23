@@ -6,7 +6,7 @@ import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import io.github.seraphina.infinity_item_editor_re.util.CompatRegistries;
 
@@ -19,7 +19,7 @@ public final class GiveHelper {
             return "";
         }
 
-        ResourceLocation itemName = CompatRegistries.ITEMS.getKey(stack.getItem());
+        Identifier itemName = CompatRegistries.ITEMS.getKey(stack.getItem());
         StringBuilder command = new StringBuilder("/give @p ");
         command.append(itemName == null ? "minecraft:air" : itemName);
 

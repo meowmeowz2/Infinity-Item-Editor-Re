@@ -8,10 +8,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -122,7 +123,7 @@ public final class ItemStackNbt {
         if (tag == null || !tag.contains(key, Tag.TAG_COMPOUND)) {
             return null;
         }
-        return tag.getCompound(key);
+        return compound(tag, key);
     }
 
     public static CompoundTag getOrCreateElement(ItemStack stack, String key) {
@@ -130,7 +131,7 @@ public final class ItemStackNbt {
         if (!tag.contains(key, Tag.TAG_COMPOUND)) {
             tag.put(key, new CompoundTag());
         }
-        return tag.getCompound(key);
+        return compound(tag, key);
     }
 
     public static void set(ItemStack stack, CompoundTag tag) {
@@ -138,17 +139,19 @@ public final class ItemStackNbt {
     }
 
     public static CompoundTag save(ItemStack stack) {
-        Tag saved = stack.saveOptional(provider());
+        Tag saved = ItemStack.CODEC.encodeStart(provider().createSerializationContext(NbtOps.INSTANCE), stack)
+                .result().orElse(new CompoundTag());
         return saved instanceof CompoundTag compoundTag ? compoundTag : new CompoundTag();
     }
 
     public static ItemStack parse(CompoundTag tag) {
-        ItemStack parsed = ItemStack.parseOptional(provider(), normalizeStackTag(tag));
+        ItemStack parsed = ItemStack.CODEC.parse(provider().createSerializationContext(NbtOps.INSTANCE), normalizeStackTag(tag))
+                .result().orElse(ItemStack.EMPTY);
         if (!parsed.isEmpty() || !isLegacyStackTag(tag)) {
             return parsed;
         }
 
-        ResourceLocation id = ResourceLocation.tryParse(tag.getString("id"));
+        Identifier id = Identifier.tryParse(tag.getString("id"));
         Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.getValue(id);
         if (item == Items.AIR) {
             return ItemStack.EMPTY;
@@ -157,7 +160,7 @@ public final class ItemStackNbt {
         int count = tag.contains("Count") ? tag.getByte("Count") : 1;
         ItemStack stack = new ItemStack(item, Math.max(1, count));
         if (tag.contains("tag", Tag.TAG_COMPOUND)) {
-            set(stack, tag.getCompound("tag").copy());
+            set(stack, compound(tag, "tag").copy());
         }
         return stack;
     }
@@ -192,6 +195,15 @@ public final class ItemStackNbt {
         return provider instanceof RegistryAccess registryAccess ? registryAccess : RegistryAccess.EMPTY;
     }
 
+
+    private static CompoundTag compound(CompoundTag tag, String key) {
+        return tag.getCompound(key).orElseGet(CompoundTag::new);
+    }
+
+    private static boolean bool(CompoundTag tag, String key) {
+        return tag.getBoolean(key).orElse(false);
+    }
+
     private static SyncedCompoundTag syncedRoot(ItemStack stack, CompoundTag tag) {
         final SyncedCompoundTag[] holder = new SyncedCompoundTag[1];
         holder[0] = new SyncedCompoundTag(tag, () -> applyLegacyTag(stack, holder[0]));
@@ -204,12 +216,12 @@ public final class ItemStackNbt {
         }
 
         CompoundTag saved = save(stack);
-        CompoundTag components = saved.getCompound("components");
+        CompoundTag components = compound(saved, "components");
         CompoundTag tag = new CompoundTag();
         int hideFlags = 0;
 
         if (components.contains("minecraft:custom_data", Tag.TAG_COMPOUND)) {
-            tag.merge(components.getCompound("minecraft:custom_data").copy());
+            tag.merge(compound(components, "minecraft:custom_data").copy());
         }
 
         copyComponent(components, "minecraft:damage", tag, "Damage");
@@ -231,7 +243,7 @@ public final class ItemStackNbt {
         readComponentBlockEntity(stack, components, tag);
 
         if (components.contains("minecraft:trim", Tag.TAG_COMPOUND)
-                && !components.getCompound("minecraft:trim").getBoolean("show_in_tooltip")) {
+                && !compound(components, "minecraft:trim").getBoolean("show_in_tooltip")) {
             hideFlags |= 128;
         }
         if (components.contains("minecraft:hide_additional_tooltip")) {
@@ -255,7 +267,8 @@ public final class ItemStackNbt {
         }
 
         CompoundTag stackTag = stackTagFromLegacy(stack, tag);
-        ItemStack parsed = ItemStack.parseOptional(provider(), stackTag);
+        ItemStack parsed = ItemStack.CODEC.parse(provider().createSerializationContext(NbtOps.INSTANCE), stackTag)
+                .result().orElse(ItemStack.EMPTY);
         if (parsed.isEmpty() && !stack.is(Items.AIR)) {
             ItemStack fallback = new ItemStack(stack.getItem(), stack.getCount());
             fallback.set(DataComponents.CUSTOM_DATA, CustomData.of(tag.copy()));
@@ -286,8 +299,8 @@ public final class ItemStackNbt {
         copyDataComponent(source, stack, DataComponents.CAN_PLACE_ON);
         copyDataComponent(source, stack, DataComponents.ATTRIBUTE_MODIFIERS);
         copyDataComponent(source, stack, DataComponents.TRIM);
-        copyDataComponent(source, stack, DataComponents.HIDE_ADDITIONAL_TOOLTIP);
-        copyDataComponent(source, stack, DataComponents.HIDE_TOOLTIP);
+        copyDataComponent(source, stack, DataComponents.TOOLTIP_DISPLAY);
+        copyDataComponent(source, stack, DataComponents.TOOLTIP_DISPLAY);
         copyDataComponent(source, stack, DataComponents.CHARGED_PROJECTILES);
         copyDataComponent(source, stack, DataComponents.BUNDLE_CONTENTS);
         copyDataComponent(source, stack, DataComponents.MAP_ID);
@@ -319,7 +332,7 @@ public final class ItemStackNbt {
     }
 
     private static CompoundTag stackTagFromLegacy(ItemStack stack, CompoundTag legacyTag) {
-        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return stackTagFromLegacy(itemId == null ? "minecraft:air" : itemId.toString(), Math.max(1, stack.getCount()), legacyTag);
     }
 
@@ -377,15 +390,15 @@ public final class ItemStackNbt {
             }
         }
         if (!normalized.contains("count") && normalized.contains("Count")) {
-            normalized.putInt("count", normalized.getByte("Count") & 255);
+            normalized.putInt("count", normalized.getByte("Count").orElse((byte) 0) & 255);
         }
         if (!normalized.contains("count")) {
             normalized.putInt("count", 1);
         }
         if (!normalized.contains("components", Tag.TAG_COMPOUND)) {
             CompoundTag legacy = normalized.contains("tag", Tag.TAG_COMPOUND)
-                    ? normalized.getCompound("tag")
-                    : normalized.contains("nbt", Tag.TAG_COMPOUND) ? normalized.getCompound("nbt") : new CompoundTag();
+                    ? compound(normalized, "tag")
+                    : normalized.contains("nbt", Tag.TAG_COMPOUND) ? compound(normalized, "nbt") : new CompoundTag();
             normalized = stackTagFromLegacy(normalized.getString("id"), normalized.getInt("count"), legacy);
         }
         return normalized;
@@ -409,7 +422,7 @@ public final class ItemStackNbt {
             return;
         }
 
-        CompoundTag display = customData.getCompound("display").copy();
+        CompoundTag display = compound(customData, "display").copy();
         moveComponent(display, "Name", components, "minecraft:custom_name");
         moveComponent(display, "Lore", components, "minecraft:lore");
         if (display.contains("LocName", Tag.TAG_STRING)) {
@@ -449,7 +462,7 @@ public final class ItemStackNbt {
         ListTag oldEnchantments = customData.getList(oldKey, Tag.TAG_COMPOUND);
         CompoundTag levels = new CompoundTag();
         for (int i = 0; i < oldEnchantments.size(); i++) {
-            CompoundTag enchantment = oldEnchantments.getCompound(i);
+            CompoundTag enchantment = compound(oldEnchantments, i);
             if (enchantment.contains("id", Tag.TAG_STRING)) {
                 levels.putInt(enchantment.getString("id"), Math.max(0, enchantment.getInt("lvl")));
             }
@@ -470,7 +483,7 @@ public final class ItemStackNbt {
     }
 
     private static void writeUnbreakableComponent(CompoundTag customData, CompoundTag components, int hideFlags) {
-        if (!customData.getBoolean("Unbreakable")) {
+        if (!bool(customData, "Unbreakable")) {
             customData.remove("Unbreakable");
             return;
         }
@@ -491,7 +504,7 @@ public final class ItemStackNbt {
         ListTag oldModifiers = customData.getList("AttributeModifiers", Tag.TAG_COMPOUND);
         ListTag modifiers = new ListTag();
         for (int i = 0; i < oldModifiers.size(); i++) {
-            CompoundTag oldModifier = oldModifiers.getCompound(i);
+            CompoundTag oldModifier = compound(oldModifiers, i);
             CompoundTag modifier = new CompoundTag();
             String type = oldModifier.contains("AttributeName", Tag.TAG_STRING)
                     ? oldModifier.getString("AttributeName")
@@ -588,11 +601,11 @@ public final class ItemStackNbt {
                 book.putInt("generation", clamp(customData.getInt("generation"), 0, 3));
             }
             if (customData.contains("resolved")) {
-                book.putBoolean("resolved", customData.getBoolean("resolved"));
+                book.putBoolean("resolved", bool(customData, "resolved"));
             }
             if (customData.contains("pages", Tag.TAG_LIST)) {
                 book.put("pages", filterableStringList(customData.getList("pages", Tag.TAG_STRING),
-                        customData.contains("filtered_pages", Tag.TAG_COMPOUND) ? customData.getCompound("filtered_pages") : null));
+                        customData.contains("filtered_pages", Tag.TAG_COMPOUND) ? compound(customData, "filtered_pages") : null));
             }
             components.put("minecraft:written_book_content", book);
             customData.remove("title");
@@ -607,18 +620,18 @@ public final class ItemStackNbt {
 
     private static void writeFireworkComponents(CompoundTag customData, CompoundTag components) {
         if (customData.contains("Explosion", Tag.TAG_COMPOUND)) {
-            components.put("minecraft:firework_explosion", fireworkExplosionToComponent(customData.getCompound("Explosion")));
+            components.put("minecraft:firework_explosion", fireworkExplosionToComponent(compound(customData, "Explosion")));
             customData.remove("Explosion");
         }
         if (customData.contains("Fireworks", Tag.TAG_COMPOUND)) {
-            CompoundTag oldFireworks = customData.getCompound("Fireworks");
+            CompoundTag oldFireworks = compound(customData, "Fireworks");
             CompoundTag fireworks = new CompoundTag();
             fireworks.putInt("flight_duration", oldFireworks.getByte("Flight") & 255);
             if (oldFireworks.contains("Explosions", Tag.TAG_LIST)) {
                 ListTag explosions = new ListTag();
                 ListTag oldExplosions = oldFireworks.getList("Explosions", Tag.TAG_COMPOUND);
                 for (int i = 0; i < oldExplosions.size(); i++) {
-                    explosions.add(fireworkExplosionToComponent(oldExplosions.getCompound(i)));
+                    explosions.add(fireworkExplosionToComponent(compound(oldExplosions, i)));
                 }
                 fireworks.put("explosions", explosions);
             }
@@ -644,7 +657,7 @@ public final class ItemStackNbt {
                 profile.putUUID("id", skullOwnerTag.getUUID("Id"));
             }
             if (skullOwnerTag.contains("Properties", Tag.TAG_COMPOUND)) {
-                profile.put("properties", profilePropertiesToComponent(skullOwnerTag.getCompound("Properties")));
+                profile.put("properties", profilePropertiesToComponent(compound(skullOwnerTag, "Properties")));
             }
             components.put("minecraft:profile", profile);
         }
@@ -656,7 +669,7 @@ public final class ItemStackNbt {
             return;
         }
 
-        CompoundTag entity = customData.getCompound("EntityTag").copy();
+        CompoundTag entity = compound(customData, "EntityTag").copy();
         ensureId(entity, inferEntityId(itemId));
         components.put("minecraft:entity_data", entity);
         customData.remove("EntityTag");
@@ -681,7 +694,7 @@ public final class ItemStackNbt {
             return;
         }
 
-        CompoundTag blockEntity = customData.getCompound("BlockEntityTag").copy();
+        CompoundTag blockEntity = compound(customData, "BlockEntityTag").copy();
         ensureId(blockEntity, inferBlockEntityId(itemId));
         if (blockEntity.contains("Items", Tag.TAG_LIST)) {
             components.put("minecraft:container", containerItemsToComponent(blockEntity.getList("Items", Tag.TAG_COMPOUND)));
@@ -717,7 +730,7 @@ public final class ItemStackNbt {
     }
 
     private static int readComponentDisplay(CompoundTag components, CompoundTag tag, int hideFlags) {
-        CompoundTag display = tag.contains("display", Tag.TAG_COMPOUND) ? tag.getCompound("display").copy() : new CompoundTag();
+        CompoundTag display = tag.contains("display", Tag.TAG_COMPOUND) ? compound(tag, "display").copy() : new CompoundTag();
         copyComponent(components, "minecraft:custom_name", display, "Name");
         copyComponent(components, "minecraft:item_name", display, "Name");
         copyComponent(components, "minecraft:lore", display, "Lore");
@@ -725,7 +738,7 @@ public final class ItemStackNbt {
             Tag dyed = components.get("minecraft:dyed_color");
             if (dyed instanceof CompoundTag dyedTag) {
                 display.putInt("color", dyedTag.getInt("rgb"));
-                if (dyedTag.contains("show_in_tooltip") && !dyedTag.getBoolean("show_in_tooltip")) {
+                if (dyedTag.contains("show_in_tooltip") && !bool(dyedTag, "show_in_tooltip")) {
                     hideFlags |= 64;
                 }
             } else if (dyed != null) {
@@ -753,7 +766,7 @@ public final class ItemStackNbt {
         }
 
         CompoundTag component = components.get(componentKey) instanceof CompoundTag compoundTag ? compoundTag : new CompoundTag();
-        CompoundTag levels = component.contains("levels", Tag.TAG_COMPOUND) ? component.getCompound("levels") : component;
+        CompoundTag levels = component.contains("levels", Tag.TAG_COMPOUND) ? compound(component, "levels") : component;
         ListTag enchantments = new ListTag();
         for (String id : levels.getAllKeys()) {
             CompoundTag enchantment = new CompoundTag();
@@ -764,7 +777,7 @@ public final class ItemStackNbt {
         if (!enchantments.isEmpty()) {
             tag.put(oldKey, enchantments);
         }
-        if (component.contains("show_in_tooltip") && !component.getBoolean("show_in_tooltip")) {
+        if (component.contains("show_in_tooltip") && !bool(component, "show_in_tooltip")) {
             hideFlags |= hideMask;
         }
         return hideFlags;
@@ -776,7 +789,7 @@ public final class ItemStackNbt {
             Tag unbreakable = components.get("minecraft:unbreakable");
             if (unbreakable instanceof CompoundTag compoundTag
                     && compoundTag.contains("show_in_tooltip")
-                    && !compoundTag.getBoolean("show_in_tooltip")) {
+                    && !bool(compoundTag, "show_in_tooltip")) {
                 hideFlags |= 4;
             }
         }
@@ -788,11 +801,11 @@ public final class ItemStackNbt {
             return hideFlags;
         }
 
-        CompoundTag component = components.getCompound("minecraft:attribute_modifiers");
+        CompoundTag component = compound(components, "minecraft:attribute_modifiers");
         ListTag modifiers = component.getList("modifiers", Tag.TAG_COMPOUND);
         ListTag oldModifiers = new ListTag();
         for (int i = 0; i < modifiers.size(); i++) {
-            CompoundTag modifier = modifiers.getCompound(i);
+            CompoundTag modifier = compound(modifiers, i);
             CompoundTag oldModifier = new CompoundTag();
             oldModifier.putString("AttributeName", modifier.getString("type"));
             oldModifier.putString("id", modifier.getString("id"));
@@ -807,7 +820,7 @@ public final class ItemStackNbt {
         if (!oldModifiers.isEmpty()) {
             tag.put("AttributeModifiers", oldModifiers);
         }
-        if (component.contains("show_in_tooltip") && !component.getBoolean("show_in_tooltip")) {
+        if (component.contains("show_in_tooltip") && !bool(component, "show_in_tooltip")) {
             hideFlags |= 2;
         }
         return hideFlags;
@@ -823,11 +836,11 @@ public final class ItemStackNbt {
             return hideFlags;
         }
 
-        CompoundTag component = components.getCompound(componentKey);
+        CompoundTag component = compound(components, componentKey);
         ListTag predicates = component.getList("predicates", Tag.TAG_COMPOUND);
         ListTag oldList = new ListTag();
         for (int i = 0; i < predicates.size(); i++) {
-            CompoundTag predicate = predicates.getCompound(i);
+            CompoundTag predicate = compound(predicates, i);
             if (predicate.contains("blocks", Tag.TAG_STRING)) {
                 oldList.add(StringTag.valueOf(predicate.getString("blocks")));
             }
@@ -835,7 +848,7 @@ public final class ItemStackNbt {
         if (!oldList.isEmpty()) {
             tag.put(oldKey, oldList);
         }
-        if (component.contains("show_in_tooltip") && !component.getBoolean("show_in_tooltip")) {
+        if (component.contains("show_in_tooltip") && !bool(component, "show_in_tooltip")) {
             hideFlags |= hideMask;
         }
         return hideFlags;
@@ -846,7 +859,7 @@ public final class ItemStackNbt {
             return;
         }
 
-        CompoundTag potion = components.getCompound("minecraft:potion_contents");
+        CompoundTag potion = compound(components, "minecraft:potion_contents");
         copyTag(potion, "potion", tag, "Potion");
         copyTag(potion, "custom_color", tag, "CustomPotionColor");
         copyTag(potion, "custom_effects", tag, "CustomPotionEffects");
@@ -854,18 +867,18 @@ public final class ItemStackNbt {
 
     private static void readComponentBooks(CompoundTag components, CompoundTag tag) {
         if (components.contains("minecraft:writable_book_content", Tag.TAG_COMPOUND)) {
-            CompoundTag book = components.getCompound("minecraft:writable_book_content");
+            CompoundTag book = compound(components, "minecraft:writable_book_content");
             tag.put("pages", readFilterableList(book.getList("pages", Tag.TAG_COMPOUND)));
         }
         if (components.contains("minecraft:written_book_content", Tag.TAG_COMPOUND)) {
-            CompoundTag book = components.getCompound("minecraft:written_book_content");
+            CompoundTag book = compound(components, "minecraft:written_book_content");
             tag.putString("title", readFilterableString(book.get("title")));
             tag.putString("author", book.getString("author"));
             if (book.contains("generation")) {
                 tag.putInt("generation", book.getInt("generation"));
             }
             if (book.contains("resolved")) {
-                tag.putBoolean("resolved", book.getBoolean("resolved"));
+                tag.putBoolean("resolved", bool(book, "resolved"));
             }
             tag.put("pages", readFilterableList(book.getList("pages", Tag.TAG_COMPOUND)));
         }
@@ -873,16 +886,16 @@ public final class ItemStackNbt {
 
     private static void readComponentFireworks(CompoundTag components, CompoundTag tag) {
         if (components.contains("minecraft:firework_explosion", Tag.TAG_COMPOUND)) {
-            tag.put("Explosion", fireworkExplosionFromComponent(components.getCompound("minecraft:firework_explosion")));
+            tag.put("Explosion", fireworkExplosionFromComponent(compound(components, "minecraft:firework_explosion")));
         }
         if (components.contains("minecraft:fireworks", Tag.TAG_COMPOUND)) {
-            CompoundTag component = components.getCompound("minecraft:fireworks");
+            CompoundTag component = compound(components, "minecraft:fireworks");
             CompoundTag fireworks = new CompoundTag();
             fireworks.putByte("Flight", (byte) component.getInt("flight_duration"));
             ListTag oldExplosions = new ListTag();
             ListTag explosions = component.getList("explosions", Tag.TAG_COMPOUND);
             for (int i = 0; i < explosions.size(); i++) {
-                oldExplosions.add(fireworkExplosionFromComponent(explosions.getCompound(i)));
+                oldExplosions.add(fireworkExplosionFromComponent(compound(explosions, i)));
             }
             if (!oldExplosions.isEmpty()) {
                 fireworks.put("Explosions", oldExplosions);
@@ -913,9 +926,9 @@ public final class ItemStackNbt {
     }
 
     private static void readComponentBlockEntity(ItemStack stack, CompoundTag components, CompoundTag tag) {
-        CompoundTag blockEntity = tag.contains("BlockEntityTag", Tag.TAG_COMPOUND) ? tag.getCompound("BlockEntityTag").copy() : new CompoundTag();
+        CompoundTag blockEntity = tag.contains("BlockEntityTag", Tag.TAG_COMPOUND) ? compound(tag, "BlockEntityTag").copy() : new CompoundTag();
         if (components.contains("minecraft:block_entity_data", Tag.TAG_COMPOUND)) {
-            blockEntity.merge(components.getCompound("minecraft:block_entity_data").copy());
+            blockEntity.merge(compound(components, "minecraft:block_entity_data").copy());
         }
         if (components.contains("minecraft:container")) {
             blockEntity.put("Items", containerItemsFromComponent(components.getList("minecraft:container", Tag.TAG_COMPOUND)));
@@ -931,7 +944,7 @@ public final class ItemStackNbt {
         }
         copyTag(components, "minecraft:lock", blockEntity, "Lock");
         if (components.contains("minecraft:container_loot", Tag.TAG_COMPOUND)) {
-            CompoundTag loot = components.getCompound("minecraft:container_loot");
+            CompoundTag loot = compound(components, "minecraft:container_loot");
             copyTag(loot, "loot_table", blockEntity, "LootTable");
             copyTag(loot, "seed", blockEntity, "LootTableSeed");
         }
@@ -943,7 +956,7 @@ public final class ItemStackNbt {
     private static ListTag containerItemsToComponent(ListTag oldItems) {
         ListTag items = new ListTag();
         for (int i = 0; i < oldItems.size(); i++) {
-            CompoundTag oldItem = oldItems.getCompound(i);
+            CompoundTag oldItem = compound(oldItems, i);
             CompoundTag item = new CompoundTag();
             item.putInt("slot", oldItem.getByte("Slot") & 255);
             CompoundTag stackTag = oldItem.copy();
@@ -957,11 +970,11 @@ public final class ItemStackNbt {
     private static ListTag containerItemsFromComponent(ListTag componentItems) {
         ListTag items = new ListTag();
         for (int i = 0; i < componentItems.size(); i++) {
-            CompoundTag componentItem = componentItems.getCompound(i);
+            CompoundTag componentItem = compound(componentItems, i);
             if (!componentItem.contains("item", Tag.TAG_COMPOUND)) {
                 continue;
             }
-            CompoundTag item = componentItem.getCompound("item").copy();
+            CompoundTag item = compound(componentItem, "item").copy();
             item.putByte("Slot", (byte) componentItem.getInt("slot"));
             items.add(item);
         }
@@ -971,7 +984,7 @@ public final class ItemStackNbt {
     private static ListTag bannerPatternsToComponent(ListTag oldPatterns) {
         ListTag patterns = new ListTag();
         for (int i = 0; i < oldPatterns.size(); i++) {
-            CompoundTag oldPattern = oldPatterns.getCompound(i);
+            CompoundTag oldPattern = compound(oldPatterns, i);
             CompoundTag pattern = new CompoundTag();
             pattern.putString("pattern", bannerPatternId(oldPattern.getString("Pattern")));
             pattern.putString("color", dyeNameById(oldPattern.getInt("Color")));
@@ -983,7 +996,7 @@ public final class ItemStackNbt {
     private static ListTag bannerPatternsFromComponent(ListTag componentPatterns) {
         ListTag patterns = new ListTag();
         for (int i = 0; i < componentPatterns.size(); i++) {
-            CompoundTag componentPattern = componentPatterns.getCompound(i);
+            CompoundTag componentPattern = compound(componentPatterns, i);
             CompoundTag pattern = new CompoundTag();
             pattern.putString("Pattern", bannerPatternHash(componentPattern.getString("pattern")));
             pattern.putInt("Color", dyeIdByName(componentPattern.getString("color")));
@@ -1033,10 +1046,10 @@ public final class ItemStackNbt {
             explosion.put("fade_colors", intArrayToList(oldExplosion.getIntArray("FadeColors")));
         }
         if (oldExplosion.contains("Trail")) {
-            explosion.putBoolean("has_trail", oldExplosion.getBoolean("Trail"));
+            explosion.putBoolean("has_trail", bool(oldExplosion, "Trail"));
         }
         if (oldExplosion.contains("Flicker")) {
-            explosion.putBoolean("has_twinkle", oldExplosion.getBoolean("Flicker"));
+            explosion.putBoolean("has_twinkle", bool(oldExplosion, "Flicker"));
         }
         return explosion;
     }
@@ -1057,10 +1070,10 @@ public final class ItemStackNbt {
             oldExplosion.putIntArray("FadeColors", listToIntArray(explosion.getList("fade_colors", Tag.TAG_INT)));
         }
         if (explosion.contains("has_trail")) {
-            oldExplosion.putBoolean("Trail", explosion.getBoolean("has_trail"));
+            oldExplosion.putBoolean("Trail", bool(explosion, "has_trail"));
         }
         if (explosion.contains("has_twinkle")) {
-            oldExplosion.putBoolean("Flicker", explosion.getBoolean("has_twinkle"));
+            oldExplosion.putBoolean("Flicker", bool(explosion, "has_twinkle"));
         }
         return oldExplosion;
     }
@@ -1068,7 +1081,7 @@ public final class ItemStackNbt {
     private static ListTag convertPotionEffects(ListTag oldEffects) {
         ListTag effects = new ListTag();
         for (int i = 0; i < oldEffects.size(); i++) {
-            CompoundTag oldEffect = oldEffects.getCompound(i);
+            CompoundTag oldEffect = compound(oldEffects, i);
             CompoundTag effect = oldEffect.copy();
             String id = potionEffectId(oldEffect);
             if (!id.isBlank()) {
@@ -1081,13 +1094,13 @@ public final class ItemStackNbt {
                 effect.putInt("duration", oldEffect.getInt("Duration"));
             }
             if (oldEffect.contains("Ambient")) {
-                effect.putBoolean("ambient", oldEffect.getBoolean("Ambient"));
+                effect.putBoolean("ambient", bool(oldEffect, "Ambient"));
             }
             if (oldEffect.contains("ShowParticles")) {
-                effect.putBoolean("show_particles", oldEffect.getBoolean("ShowParticles"));
+                effect.putBoolean("show_particles", bool(oldEffect, "ShowParticles"));
             }
             if (oldEffect.contains("ShowIcon")) {
-                effect.putBoolean("show_icon", oldEffect.getBoolean("ShowIcon"));
+                effect.putBoolean("show_icon", bool(oldEffect, "ShowIcon"));
             }
             effect.remove("Id");
             effect.remove("Amplifier");
@@ -1106,7 +1119,7 @@ public final class ItemStackNbt {
         }
         if (effect.contains("Id", Tag.TAG_ANY_NUMERIC)) {
             MobEffect mobEffect = BuiltInRegistries.MOB_EFFECT.byId(effect.getInt("Id"));
-            ResourceLocation id = mobEffect == null ? null : BuiltInRegistries.MOB_EFFECT.getKey(mobEffect);
+            Identifier id = mobEffect == null ? null : BuiltInRegistries.MOB_EFFECT.getKey(mobEffect);
             return id == null ? "" : id.toString();
         }
         return effect.contains("id", Tag.TAG_STRING) ? effect.getString("id") : "";
@@ -1160,7 +1173,7 @@ public final class ItemStackNbt {
         for (String name : properties.getAllKeys()) {
             ListTag values = properties.getList(name, Tag.TAG_COMPOUND);
             for (int i = 0; i < values.size(); i++) {
-                CompoundTag value = values.getCompound(i);
+                CompoundTag value = compound(values, i);
                 CompoundTag property = new CompoundTag();
                 property.putString("name", name);
                 property.putString("value", value.getString("Value"));
@@ -1176,7 +1189,7 @@ public final class ItemStackNbt {
     private static CompoundTag profilePropertiesFromComponent(ListTag properties) {
         CompoundTag converted = new CompoundTag();
         for (int i = 0; i < properties.size(); i++) {
-            CompoundTag property = properties.getCompound(i);
+            CompoundTag property = compound(properties, i);
             String name = property.getString("name");
             ListTag values = converted.contains(name, Tag.TAG_LIST) ? converted.getList(name, Tag.TAG_COMPOUND) : new ListTag();
             CompoundTag value = new CompoundTag();
@@ -1383,7 +1396,7 @@ public final class ItemStackNbt {
 
         @Override
         public CompoundTag getCompound(String key) {
-            CompoundTag source = contains(key, Tag.TAG_COMPOUND) ? super.getCompound(key) : new CompoundTag();
+            CompoundTag source = contains(key, Tag.TAG_COMPOUND) ? compound(super, key) : new CompoundTag();
             final SyncedCompoundTag[] child = new SyncedCompoundTag[1];
             child[0] = new SyncedCompoundTag(source, () -> {
                 if (child[0].isEmpty()) {

@@ -12,14 +12,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
@@ -640,8 +640,8 @@ final class ArmorTrimEditorScreen extends Screen {
 
             tag.put(ARMOR_TRIMS_CUSTOM_DATA_TAG, trims);
             CompoundTag last = trims.getCompound(trims.size() - 1);
-            ResourceLocation materialId = ResourceLocation.tryParse(last.getString(ARMOR_TRIM_MATERIAL_TAG));
-            ResourceLocation patternId = ResourceLocation.tryParse(last.getString(ARMOR_TRIM_PATTERN_TAG));
+            Identifier materialId = Identifier.tryParse(last.getString(ARMOR_TRIM_MATERIAL_TAG));
+            Identifier patternId = Identifier.tryParse(last.getString(ARMOR_TRIM_PATTERN_TAG));
             if (materialId != null && patternId != null) {
                 activeEntry[0] = new ArmorTrimEntry(materialId, patternId);
             }
@@ -708,8 +708,8 @@ final class ArmorTrimEditorScreen extends Screen {
             return;
         }
 
-        ResourceLocation materialId = null;
-        ResourceLocation patternId = null;
+        Identifier materialId = null;
+        Identifier patternId = null;
         ArmorTrim trim = this.armorStack.get(DataComponents.TRIM);
         if (trim != null) {
             materialId = CompatRegistries.TRIM_MATERIALS.getKey(trim.material().value());
@@ -731,7 +731,7 @@ final class ArmorTrimEditorScreen extends Screen {
     private List<ArmorTrimMaterialEntry> getMaterials() {
         List<ArmorTrimMaterialEntry> entries = new ArrayList<>();
         for (var holder : CompatRegistries.TRIM_MATERIALS.getHolders()) {
-            ResourceLocation id = CompatRegistries.TRIM_MATERIALS.getKey(holder.value());
+            Identifier id = CompatRegistries.TRIM_MATERIALS.getKey(holder.value());
             if (id != null) {
                 entries.add(new ArmorTrimMaterialEntry(id, holder));
             }
@@ -743,7 +743,7 @@ final class ArmorTrimEditorScreen extends Screen {
     private List<ArmorTrimPatternEntry> getPatterns() {
         List<ArmorTrimPatternEntry> entries = new ArrayList<>();
         for (var holder : CompatRegistries.TRIM_PATTERNS.getHolders()) {
-            ResourceLocation id = CompatRegistries.TRIM_PATTERNS.getKey(holder.value());
+            Identifier id = CompatRegistries.TRIM_PATTERNS.getKey(holder.value());
             if (id != null) {
                 entries.add(new ArmorTrimPatternEntry(id, holder));
             }
@@ -783,7 +783,7 @@ final class ArmorTrimEditorScreen extends Screen {
                 : Mth.clamp(this.selectedPatternIndex, 0, patterns.size() - 1);
     }
 
-    private int findMaterialIndex(List<ArmorTrimMaterialEntry> materials, ResourceLocation id) {
+    private int findMaterialIndex(List<ArmorTrimMaterialEntry> materials, Identifier id) {
         if (id == null) {
             return 0;
         }
@@ -795,7 +795,7 @@ final class ArmorTrimEditorScreen extends Screen {
         return 0;
     }
 
-    private int findPatternIndex(List<ArmorTrimPatternEntry> patterns, ResourceLocation id) {
+    private int findPatternIndex(List<ArmorTrimPatternEntry> patterns, Identifier id) {
         if (id == null) {
             return 0;
         }
@@ -852,8 +852,8 @@ final class ArmorTrimEditorScreen extends Screen {
         ListTag list = tag.getList(ARMOR_TRIMS_CUSTOM_DATA_TAG, Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entryTag = list.getCompound(i);
-            ResourceLocation materialId = ResourceLocation.tryParse(entryTag.getString(ARMOR_TRIM_MATERIAL_TAG));
-            ResourceLocation patternId = ResourceLocation.tryParse(entryTag.getString(ARMOR_TRIM_PATTERN_TAG));
+            Identifier materialId = Identifier.tryParse(entryTag.getString(ARMOR_TRIM_MATERIAL_TAG));
+            Identifier patternId = Identifier.tryParse(entryTag.getString(ARMOR_TRIM_PATTERN_TAG));
             if (materialId != null && patternId != null) {
                 entries.add(new ArmorTrimEntry(materialId, patternId));
             }
@@ -1034,8 +1034,8 @@ final class ArmorTrimEditorScreen extends Screen {
         List<String> rows = new ArrayList<>();
         ArmorTrim current = this.armorStack.get(DataComponents.TRIM);
         if (current != null) {
-            ResourceLocation materialId = CompatRegistries.TRIM_MATERIALS.getKey(current.material().value());
-            ResourceLocation patternId = CompatRegistries.TRIM_PATTERNS.getKey(current.pattern().value());
+            Identifier materialId = CompatRegistries.TRIM_MATERIALS.getKey(current.material().value());
+            Identifier patternId = CompatRegistries.TRIM_PATTERNS.getKey(current.pattern().value());
             rows.add(Component.translatable(key("armortrim.current"),
                     getTrimPatternDisplayText(patternId, materialId), getTrimMaterialDisplayText(materialId)).getString());
         }
@@ -1072,18 +1072,18 @@ final class ArmorTrimEditorScreen extends Screen {
     }
 
 
-    private String getTrimMaterialDisplayText(ResourceLocation id) {
+    private String getTrimMaterialDisplayText(Identifier id) {
         ArmorTrimMaterialEntry entry = findMaterialEntry(id);
         return entry == null ? String.valueOf(id) : getMaterialName(entry).getString();
     }
 
-    private String getTrimPatternDisplayText(ResourceLocation patternId, ResourceLocation materialId) {
+    private String getTrimPatternDisplayText(Identifier patternId, Identifier materialId) {
         ArmorTrimPatternEntry entry = findPatternEntry(patternId);
         ArmorTrimMaterialEntry material = findMaterialEntry(materialId);
         return entry == null ? String.valueOf(patternId) : getPatternName(entry, material).getString();
     }
 
-    private ArmorTrimMaterialEntry findMaterialEntry(ResourceLocation id) {
+    private ArmorTrimMaterialEntry findMaterialEntry(Identifier id) {
         if (id == null) {
             return null;
         }
@@ -1095,7 +1095,7 @@ final class ArmorTrimEditorScreen extends Screen {
         return null;
     }
 
-    private ArmorTrimPatternEntry findPatternEntry(ResourceLocation id) {
+    private ArmorTrimPatternEntry findPatternEntry(Identifier id) {
         if (id == null) {
             return null;
         }

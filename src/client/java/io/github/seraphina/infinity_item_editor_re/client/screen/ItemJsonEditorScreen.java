@@ -12,7 +12,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -2830,7 +2830,7 @@ final class ItemJsonEditorScreen extends Screen {
         private static <T> List<String> registryKeys(Iterable<T> values) {
             List<String> keys = new ArrayList<>();
             for (T value : values) {
-                ResourceLocation key = null;
+                Identifier key = null;
                 if (value instanceof Item item) {
                     key = CompatRegistries.ITEMS.getKey(item);
                 } else if (value instanceof Block block) {
