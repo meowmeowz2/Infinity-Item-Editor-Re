@@ -981,7 +981,7 @@ final class ArmorTrimEditorScreen extends CompatScreen {
                 ? Math.clamp(height / 3, 24, 38)
                 : Math.clamp(height / 2, 34, 48);
         float yOffset = this.previewEntity == PREVIEW_ARMOR_STAND ? 0.05F : 0.0F;
-        net.minecraft.client.gui.components.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
+        net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                 guiGraphics, left, top, right, bottom, (float) scale, yOffset, entity);
     }
 
