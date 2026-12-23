@@ -15,7 +15,6 @@ import io.github.seraphina.infinity_item_editor_re.client.screen.ItemEditorScree
 import io.github.seraphina.infinity_item_editor_re.data.realms.RealmController;
 import io.github.seraphina.infinity_item_editor_re.data.voids.VoidController;
 import io.github.seraphina.infinity_item_editor_re.init.CreativeTabRegistry;
-import io.github.seraphina.infinity_item_editor_re.mixin.AbstractContainerScreenAccessor;
 import io.github.seraphina.infinity_item_editor_re.mixin.CreativeModeInventoryScreenAccessor;
 import io.github.seraphina.infinity_item_editor_re.util.GiveHelper;
 import io.github.seraphina.infinity_item_editor_re.util.PlayerInventorySlots;
@@ -147,7 +146,7 @@ public final class ClientEvents {
             return false;
         }
 
-        Slot slot = ((AbstractContainerScreenAccessor) containerScreen).infinityItemEditorRe$getHoveredSlot();
+        Slot slot = containerScreen.getSlotUnderMouse();
         if (slot == null) {
             return false;
         }
