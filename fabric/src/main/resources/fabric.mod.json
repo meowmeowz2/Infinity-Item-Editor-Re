@@ -11,7 +11,7 @@
   "icon": "icon.png",
   "environment": "client",
   "entrypoints": {
-    "main": [
+    "client": [
       "io.github.seraphina.infinity_item_editor_re.FabricModInitializer"
     ]
   },
