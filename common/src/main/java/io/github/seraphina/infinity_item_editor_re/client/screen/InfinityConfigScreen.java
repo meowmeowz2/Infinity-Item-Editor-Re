@@ -65,9 +65,12 @@ public class InfinityConfigScreen extends CompatScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         EditorBackgrounds.render(guiGraphics, this.width, this.height);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         guiGraphics.centeredText(this.font, this.title, this.width / 2, 12, TEXT_COLOR);
         if (!this.status.getString().isEmpty()) {
             guiGraphics.centeredText(this.font, this.status, this.width / 2, this.height - 38, SAVED_TEXT_COLOR);
@@ -75,7 +78,7 @@ public class InfinityConfigScreen extends CompatScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override
@@ -189,7 +192,7 @@ public class InfinityConfigScreen extends CompatScreen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovered) {
             int left = getContentX();
             int top = getContentY();
             int width = getContentWidth();

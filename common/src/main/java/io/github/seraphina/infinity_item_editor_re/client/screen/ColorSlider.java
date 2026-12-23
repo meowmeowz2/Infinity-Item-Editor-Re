@@ -42,9 +42,12 @@ class ColorSlider extends AbstractSliderButton {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         if (Config.getItemGuiMode() != Config.ItemEditorUiMode.SIDEBAR) {
-            super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
+            super.extractWidgetRenderState(guiGraphics);
             return;
         }
 
@@ -54,7 +57,7 @@ class ColorSlider extends AbstractSliderButton {
         int y = getY();
         int width = getWidth();
         int height = getHeight();
-        boolean highlighted = this.isHoveredOrFocused() && this.active;
+        boolean highlighted = this.isHighlighted() && this.active;
         ModernUi.fillToolButton(guiGraphics, x, y, x + width, y + height, highlighted, this.active, this.hoverAmount);
 
         int trackLeft = x + 7;
@@ -77,7 +80,7 @@ class ColorSlider extends AbstractSliderButton {
     }
 
     private void updateHoverAmount(float partialTick) {
-        float target = this.active && this.isHoveredOrFocused() ? 1.0F : 0.0F;
+        float target = this.active && this.isHighlighted() ? 1.0F : 0.0F;
         float speed = 0.16F + Math.min(partialTick, 1.0F) * 0.10F;
         this.hoverAmount += (target - this.hoverAmount) * speed;
         if (Math.abs(this.hoverAmount - target) < 0.01F) {

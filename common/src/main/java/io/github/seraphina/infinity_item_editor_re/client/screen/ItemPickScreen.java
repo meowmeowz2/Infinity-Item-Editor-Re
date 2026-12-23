@@ -217,16 +217,19 @@ final class ItemPickScreen extends CompatScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         EditorBackgrounds.render(guiGraphics, this.width, this.height);
         renderSelectedStack(guiGraphics);
         guiGraphics.centeredText(this.font, this.title, this.midX, 15, InfinityEditorButton.MAIN_COLOR);
         renderPickContents(guiGraphics, mouseX, mouseY);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override

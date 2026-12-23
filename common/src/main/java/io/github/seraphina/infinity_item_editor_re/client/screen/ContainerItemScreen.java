@@ -35,7 +35,8 @@ final class ContainerItemScreen extends ContainerScreen {
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ContainerInput clickType) {
+    protected void slotClicked(SlotWidget slotWidget, int slotId, int mouseButton, ContainerInput clickType) {
+        Slot slot = slotWidget == null ? null : slotWidget.slot();
         if (this.minecraft == null || this.minecraft.player == null) {
             return;
         }
@@ -59,13 +60,16 @@ final class ContainerItemScreen extends ContainerScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         EditorBackgrounds.render(guiGraphics, this.width, this.height);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override
@@ -78,12 +82,12 @@ final class ContainerItemScreen extends ContainerScreen {
             returnToLastScreen();
             return true;
         }
-        return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+        return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers, false));
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        super.extractLabels(guiGraphics);
         Component cloneLabel = Component.translatable("screen." + ModSource.MODID + ".container.inventory_clone");
         guiGraphics.text(this.font, cloneLabel, (this.imageWidth - this.font.width(cloneLabel)) / 2, -10,
                 INVENTORY_CLONE_COLOR, false);
@@ -96,7 +100,7 @@ final class ContainerItemScreen extends ContainerScreen {
 
     private boolean isInventoryKey(int keyCode, int scanCode) {
         return this.minecraft != null
-                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0));
+                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0, false));
     }
 
     private void returnToLastScreen() {

@@ -164,7 +164,10 @@ final class BookItemScreen extends CompatScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         EditorBackgrounds.render(guiGraphics, this.width, this.height);
         int left = getBookLeft();
         guiGraphics.blit(GuiPipeline.TEXTURED, BookViewScreen.BOOK_LOCATION, left, 2,
@@ -172,11 +175,11 @@ final class BookItemScreen extends CompatScreen {
         Component pageMsg = Component.translatable("book.pageIndicator", this.currentPage + 1, Math.max(this.pages.size(), 1));
         guiGraphics.text(this.font, pageMsg, left - this.font.width(pageMsg) + IMAGE_WIDTH - 44, 18,
                 BOOK_TEXT_COLOR, false);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override
@@ -191,7 +194,7 @@ final class BookItemScreen extends CompatScreen {
 
     private boolean isInventoryKey(int keyCode, int scanCode) {
         return this.minecraft != null
-                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0));
+                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0, false));
     }
 
     private boolean isLineBoxFocused() {
@@ -250,10 +253,10 @@ final class BookItemScreen extends CompatScreen {
 
     private void updateButtonVisibility() {
         if (this.backButton != null) {
-            this.backButton.visible = this.currentPage > 0;
+            this.backButton.setVisible(this.currentPage > 0);
         }
         if (this.forwardButton != null) {
-            this.forwardButton.visible = this.currentPage < this.pages.size() - 1 || this.pages.size() < MAX_PAGES;
+            this.forwardButton.setVisible(this.currentPage < this.pages.size() - 1 || this.pages.size() < MAX_PAGES);
         }
         if (this.deletePageButton != null) {
             this.deletePageButton.active = this.pages.size() > 1 || !getCurrentPageText().isEmpty();

@@ -162,7 +162,10 @@ public class ItemEditorScreen extends ItemEditorScreenRendering {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         if (this.viewport.scale() == 1.0D) {
             extractEditorRenderState(guiGraphics, mouseX, mouseY, partialTick);
             return;
@@ -172,14 +175,14 @@ public class ItemEditorScreen extends ItemEditorScreenRendering {
         EditorGuiGraphics editorGraphics = new EditorGuiGraphics(this.minecraft, guiGraphics, this.viewport, mouseX, mouseY);
         extractEditorRenderState(editorGraphics, layoutMouseX, layoutMouseY, partialTick);
         // Deferred tooltips must be extracted with the same viewport and pose as the controls.
-        editorGraphics.extractDeferredElements(layoutMouseX, layoutMouseY, partialTick);
+        editorGraphics.extractDeferredElements();
     }
 
     private void extractEditorRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.activePanel == Panel.NBT_ADVANCED) {
             renderEditorBackground(guiGraphics, mouseX, mouseY, partialTick);
             renderNbtAdvancedPanel(guiGraphics, mouseX, mouseY);
-            super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+            super.extractRenderState(guiGraphics);
             return;
         }
 
@@ -215,7 +218,7 @@ public class ItemEditorScreen extends ItemEditorScreenRendering {
             guiGraphics.centeredText(this.font, this.status, this.midX, this.height - 58, 0xFFFFD966);
         }
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         renderPanelTooltips(guiGraphics, mouseX, mouseY);
     }
 

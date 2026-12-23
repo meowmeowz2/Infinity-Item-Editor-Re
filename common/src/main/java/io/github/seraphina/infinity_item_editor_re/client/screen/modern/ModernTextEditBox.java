@@ -63,7 +63,10 @@ public class ModernTextEditBox extends FilteredEditBox {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         if (!isVisible()) {
             return;
         }
@@ -87,7 +90,7 @@ public class ModernTextEditBox extends FilteredEditBox {
         setY(originalY + (getHeight() - 8) / 2);
         setWidth(Math.max(1, originalWidth - 8));
         try {
-            super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
+            super.extractWidgetRenderState(guiGraphics);
         } finally {
             setX(originalX);
             setY(originalY);
