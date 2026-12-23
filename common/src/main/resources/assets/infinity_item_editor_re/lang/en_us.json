@@ -981,7 +981,7 @@
   "screen.infinity_item_editor_re.special_components.updated": "Updated %s",
   "screen.infinity_item_editor_re.special_components.removed": "Removed %s",
   "message.infinity_item_editor_re.editor_special_component_applied": "Applied dedicated component edits to %s.",
-"screen.infinity_item_editor_re.component.field.allowed_entities": "Allowed entities (SNBT)",
+  "screen.infinity_item_editor_re.component.field.allowed_entities": "Allowed entities (SNBT)",
   "screen.infinity_item_editor_re.component.field.animation": "Animation",
   "screen.infinity_item_editor_re.component.field.asset_id": "Visual asset",
   "screen.infinity_item_editor_re.component.field.asset_name": "Asset name",
@@ -1090,5 +1090,6 @@
   "screen.infinity_item_editor_re.special_components.error.map_key_format": "Map entries must use key=value",
   "screen.infinity_item_editor_re.special_components.error.attribute_format": "Attribute entries must use attribute|value|operation|slot",
   "screen.infinity_item_editor_re.special_components.error.pattern_format": "Banner pattern entries must use pattern:color",
-  "screen.infinity_item_editor_re.special_components.error.uuid_format": "Invalid UUID format"
+  "screen.infinity_item_editor_re.special_components.error.uuid_format": "Invalid UUID format",
+  "key.infinity_item_editor_re.remove_void_item": "Remove Item from Void"
 }
