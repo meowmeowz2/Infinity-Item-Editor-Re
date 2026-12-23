@@ -173,7 +173,7 @@ abstract class ItemEditorScreenRendering extends ItemEditorScreenWidgets {
     private void drawPanelTitle(GuiGraphicsExtractor guiGraphics, Component title) {
         if (isSidebarUi()) {
             int textWidth = this.font.width(title);
-            int plateWidth = Mth.clamp(textWidth + 38, Math.min(72, Math.max(1, contentWidth() - 36)),
+            int plateWidth = Math.clamp(textWidth + 38, Math.min(72, Math.max(1, contentWidth() - 36)),
                     Math.max(72, contentWidth() - 36));
             int left = contentMidX() - plateWidth / 2;
             int top = 13;
@@ -312,7 +312,7 @@ abstract class ItemEditorScreenRendering extends ItemEditorScreenWidgets {
 
             List<NbtRow> rows = buildNbtRows();
             int visibleRows = getNbtAdvancedVisibleRows();
-            this.advancedScroll = Mth.clamp(this.advancedScroll, 0, Math.max(0, rows.size() - visibleRows));
+            this.advancedScroll = Math.clamp(this.advancedScroll, 0, Math.max(0, rows.size() - visibleRows));
             int end = Math.min(rows.size(), this.advancedScroll + visibleRows);
             for (int i = this.advancedScroll; i < end; i++) {
                 NbtRow row = rows.get(i);
@@ -339,7 +339,7 @@ abstract class ItemEditorScreenRendering extends ItemEditorScreenWidgets {
 
         List<NbtRow> rows = buildNbtRows();
         int visibleRows = getNbtAdvancedVisibleRows();
-        this.advancedScroll = Mth.clamp(this.advancedScroll, 0, Math.max(0, rows.size() - visibleRows));
+        this.advancedScroll = Math.clamp(this.advancedScroll, 0, Math.max(0, rows.size() - visibleRows));
         int end = Math.min(rows.size(), this.advancedScroll + visibleRows);
         for (int i = this.advancedScroll; i < end; i++) {
             NbtRow row = rows.get(i);
@@ -869,7 +869,7 @@ abstract class ItemEditorScreenRendering extends ItemEditorScreenWidgets {
                 controlsX + getSpawnEggControlsWidth() / 2, getSpawnEggTagRowY(0) - 12);
 
         List<SpawnEggTagRow> rows = getSpawnEggTagRows();
-        this.spawnEggTagScroll = Mth.clamp(this.spawnEggTagScroll, 0, Math.max(0, rows.size() - SPAWN_EGG_TAG_ROWS));
+        this.spawnEggTagScroll = Math.clamp(this.spawnEggTagScroll, 0, Math.max(0, rows.size() - SPAWN_EGG_TAG_ROWS));
         int end = Math.min(rows.size(), this.spawnEggTagScroll + SPAWN_EGG_TAG_ROWS);
         for (int i = this.spawnEggTagScroll; i < end; i++) {
             SpawnEggTagRow row = rows.get(i);
@@ -963,7 +963,7 @@ abstract class ItemEditorScreenRendering extends ItemEditorScreenWidgets {
         drawPanelTitle(guiGraphics, Component.translatable(key("lore")));
         int spaces = loreLineSpaces();
         int size = this.loreValues.size();
-        this.loreScroll = Mth.clamp(this.loreScroll, 0, Math.max(0, size - spaces));
+        this.loreScroll = Math.clamp(this.loreScroll, 0, Math.max(0, size - spaces));
         int y = 25;
         for (int i = this.loreScroll; i < this.loreScroll + spaces && i < size; i++) {
             String label = "Line " + (i + 1);

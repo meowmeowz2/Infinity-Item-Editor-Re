@@ -295,7 +295,7 @@ abstract class ItemEditorScreenComponents extends ItemEditorScreenActions {
 
     protected boolean scrollComponentList(double scrollY) {
         int previous = this.componentListScroll;
-        this.componentListScroll = Mth.clamp(this.componentListScroll - (int) Math.signum(scrollY), 0, maxComponentListScroll());
+        this.componentListScroll = Math.clamp(this.componentListScroll - (int) Math.signum(scrollY), 0, maxComponentListScroll());
         return previous != this.componentListScroll || maxComponentListScroll() > 0;
     }
 
@@ -1059,10 +1059,10 @@ abstract class ItemEditorScreenComponents extends ItemEditorScreenActions {
             }
         }
         try {
-            return Mth.clamp(Integer.parseInt(value), 0, 0xFFFFFF);
+            return Math.clamp(Integer.parseInt(value), 0, 0xFFFFFF);
         } catch (NumberFormatException ignored) {
             try {
-                return Mth.clamp(Integer.parseInt(value, 16), 0, 0xFFFFFF);
+                return Math.clamp(Integer.parseInt(value, 16), 0, 0xFFFFFF);
             } catch (NumberFormatException ignoredAgain) {
                 return 0xFFFFFF;
             }
@@ -1085,7 +1085,7 @@ abstract class ItemEditorScreenComponents extends ItemEditorScreenActions {
         if (this.syncingComponentControls) {
             return;
         }
-        int rgb = (Mth.clamp(red, 0, 255) << 16) | (Mth.clamp(green, 0, 255) << 8) | Mth.clamp(blue, 0, 255);
+        int rgb = (Math.clamp(red, 0, 255) << 16) | (Math.clamp(green, 0, 255) << 8) | Math.clamp(blue, 0, 255);
         setSelectedComponentRaw(Integer.toString(rgb), true);
     }
 
@@ -1271,7 +1271,7 @@ abstract class ItemEditorScreenComponents extends ItemEditorScreenActions {
     }
 
     private void clampComponentListScroll(List<ComponentRow> rows) {
-        this.componentListScroll = Mth.clamp(this.componentListScroll, 0, maxComponentListScroll(rows));
+        this.componentListScroll = Math.clamp(this.componentListScroll, 0, maxComponentListScroll(rows));
     }
 
     private int maxComponentListScroll() {
@@ -1302,8 +1302,8 @@ abstract class ItemEditorScreenComponents extends ItemEditorScreenActions {
         int trackHeight = Math.max(1, componentListHeight() - 4);
         int thumbHeight = componentScrollbarThumbHeight(rows.size(), trackHeight);
         int movable = Math.max(1, trackHeight - thumbHeight);
-        double position = Mth.clamp(mouseY - top - thumbHeight / 2.0D, 0.0D, movable);
-        this.componentListScroll = Mth.clamp((int) Math.round(position / movable * maxScroll), 0, maxScroll);
+        double position = Math.clamp(mouseY - top - thumbHeight / 2.0D, 0.0D, movable);
+        this.componentListScroll = Math.clamp((int) Math.round(position / movable * maxScroll), 0, maxScroll);
     }
 
     private void renderComponentScrollbar(GuiGraphicsExtractor guiGraphics, int left, int top, int width, int height, int rowCount) {
@@ -1327,7 +1327,7 @@ abstract class ItemEditorScreenComponents extends ItemEditorScreenActions {
     }
 
     private int componentScrollbarThumbHeight(int rowCount, int trackHeight) {
-        return Mth.clamp(trackHeight * componentVisibleRows() / Math.max(1, rowCount), COMPONENT_SCROLLBAR_MIN_THUMB, trackHeight);
+        return Math.clamp(trackHeight * componentVisibleRows() / Math.max(1, rowCount), COMPONENT_SCROLLBAR_MIN_THUMB, trackHeight);
     }
 
     private boolean isComponentScrollbarHit(double mouseX, double mouseY, int left, int width, int rowCount) {
@@ -1443,7 +1443,7 @@ abstract class ItemEditorScreenComponents extends ItemEditorScreenActions {
     private int componentListWidth(int panelWidth) {
         int max = Math.max(130, panelWidth - 150);
         int min = Math.min(180, max);
-        return Mth.clamp(panelWidth / 3, min, max);
+        return Math.clamp(panelWidth / 3, min, max);
     }
 
     private int componentFilterY() {

@@ -653,7 +653,7 @@ abstract class ItemEditorScreenActions extends ItemEditorScreenColorLore {
     protected void removeLoreLine(int line) {
         if (line >= 0 && line < this.loreValues.size()) {
             this.loreValues.remove(line);
-            this.loreScroll = Mth.clamp(this.loreScroll, 0, Math.max(0, this.loreValues.size() - loreLineSpaces()));
+            this.loreScroll = Math.clamp(this.loreScroll, 0, Math.max(0, this.loreValues.size() - loreLineSpaces()));
             applyLoreToStack();
         }
     }

@@ -216,7 +216,7 @@ protected void addItemPanel() {
             return contentWidth();
         }
 
-        return Mth.clamp(contentWidth() / 3, 176, 236);
+        return Math.clamp(contentWidth() / 3, 176, 236);
     }
 
     protected int sidebarDetailsX(int detailsWidth) {
@@ -309,7 +309,7 @@ protected void addItemPanel() {
         available = Math.max(1, available - SIDEBAR_DRAWER_PADDING * 2);
         int maxColumnWidth = Math.max(1, (available - SIDEBAR_CONTENT_GAP) / 2);
         int minColumnWidth = Math.min(preferredMin, maxColumnWidth);
-        return Mth.clamp(maxColumnWidth, minColumnWidth, 126);
+        return Math.clamp(maxColumnWidth, minColumnWidth, 126);
     }
 
     protected void addSidebarSpecialButtons(int x, int y, int width) {
@@ -694,7 +694,7 @@ protected void addItemPanel() {
     }
 
     protected void addNbtAdvancedPanel() {
-        this.advancedScroll = Mth.clamp(this.advancedScroll, 0, Math.max(0, buildNbtRows().size() - getNbtAdvancedVisibleRows()));
+        this.advancedScroll = Math.clamp(this.advancedScroll, 0, Math.max(0, buildNbtRows().size() - getNbtAdvancedVisibleRows()));
     }
 
     protected void addHideFlagsPanel() {
@@ -1399,7 +1399,7 @@ protected void addItemPanel() {
     }
 
     protected void addLorePanel() {
-        this.loreScroll = Mth.clamp(this.loreScroll, 0, Math.max(0, this.loreValues.size() - loreLineSpaces()));
+        this.loreScroll = Math.clamp(this.loreScroll, 0, Math.max(0, this.loreValues.size() - loreLineSpaces()));
         int x = lorePanelLeft();
         int padding = 2;
         InfinityEditorButton button = addTopButton(x, "lore.addline", pressed -> {
