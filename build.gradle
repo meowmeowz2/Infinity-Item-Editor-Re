@@ -1,8 +1,8 @@
 plugins {
     id 'base'
-    id 'net.neoforged.moddev' version '2.0.147' apply false
-    id 'net.fabricmc.fabric-loom' version '1.18.2' apply false
-    id 'net.fabricmc.fabric-loom-companion' version '1.18.2' apply false
+    id 'net.neoforged.moddev' version '2.0.151' apply false
+    id 'net.fabricmc.fabric-loom' version '1.20-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom-companion' version '1.20-SNAPSHOT' apply false
 }
 
 allprojects {
@@ -30,55 +30,10 @@ subprojects {
     }
 }
 
-def fabricJarFile = project(':fabric').layout.buildDirectory.file(
-        "libs/${mod_id}-fabric-${mod_version}.jar"
-)
-def neoForgeJarFile = project(':neoforge').layout.buildDirectory.file(
-        "libs/${mod_id}-neoforge-${mod_version}.jar"
-)
-
-def universalJar = tasks.register('universalJar', Jar) {
-    group = 'build'
-    description = 'Builds one mod jar that can be loaded by Fabric or NeoForge.'
-    dependsOn ':fabric:jar', ':neoforge:jar'
-
-    archiveBaseName = mod_id
-    archiveVersion = mod_version
-    destinationDirectory = layout.buildDirectory.dir('libs')
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    preserveFileTimestamps = false
-    reproducibleFileOrder = true
-
-    manifest {
-        attributes(
-                'Fabric-Mapping-Namespace': 'official',
-                'Fabric-Minecraft-Version': minecraft_version,
-                'Fabric-Loader-Version': fabric_loader_version
-        )
-    }
-
-    from(zipTree(fabricJarFile)) {
-        exclude 'META-INF/MANIFEST.MF'
-        exclude 'META-INF/*.SF'
-        exclude 'META-INF/*.RSA'
-        exclude 'META-INF/*.DSA'
-    }
-    from(zipTree(neoForgeJarFile)) {
-        exclude 'META-INF/MANIFEST.MF'
-        exclude 'META-INF/*.SF'
-        exclude 'META-INF/*.RSA'
-        exclude 'META-INF/*.DSA'
-    }
-}
-
-tasks.named('assemble') {
-    dependsOn universalJar
-}
-
 tasks.named('check') {
-    dependsOn ':common:check', ':neoforge:check', ':fabric:check'
+    dependsOn ':common:check', ':fabric:check'
 }
 
 tasks.named('clean') {
-    dependsOn ':common:clean', ':neoforge:clean', ':fabric:clean'
+    dependsOn ':common:clean', ':fabric:clean'
 }
