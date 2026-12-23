@@ -11,9 +11,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -74,12 +71,6 @@ public final class FabricModInitializer implements ModInitializer {
 
     private static void registerEvents() {
         ClientTickEvents.END_CLIENT_TICK.register(ClientEvents::onClientTick);
-        ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            ScreenKeyboardEvents.allowKeyPress(screen).register((currentScreen, event) ->
-                    !ClientEvents.handleScreenKeyPressed(currentScreen, event.key(), event.keycode()));
-            ScreenMouseEvents.allowMouseClick(screen).register((currentScreen, event) ->
-                    !ClientEvents.handleScreenMousePressed(currentScreen, event.button()));
-        });
         ClientReceiveMessageEvents.CHAT.register((message, signedMessage, sender, params, receptionTimestamp) ->
                 ClientEvents.onChatReceived(message));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> ClientEvents.onChatReceived(message));
