@@ -14,7 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.PageButton;
@@ -167,7 +167,7 @@ final class BookItemScreen extends CompatScreen {
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         EditorBackgrounds.render(guiGraphics, this.width, this.height);
         int left = getBookLeft();
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, left, 2,
+        guiGraphics.blit(GuiPipeline.TEXTURED, BookViewScreen.BOOK_LOCATION, left, 2,
                 0.0F, 0.0F, IMAGE_WIDTH, IMAGE_WIDTH, 256, 256);
         Component pageMsg = Component.translatable("book.pageIndicator", this.currentPage + 1, Math.max(this.pages.size(), 1));
         guiGraphics.text(this.font, pageMsg, left - this.font.width(pageMsg) + IMAGE_WIDTH - 44, 18,
