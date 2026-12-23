@@ -146,7 +146,8 @@ public final class ClientEvents {
             return false;
         }
 
-        Slot slot = containerScreen.getRawHoveredSlot();
+        Slot slot = ((io.github.seraphina.infinity_item_editor_re.mixin.AbstractContainerScreenAccessor) containerScreen)
+                .infinityItemEditorRe$getHoveredSlot().slot();
         if (slot == null) {
             return false;
         }
@@ -176,7 +177,8 @@ public final class ClientEvents {
             return false;
         }
 
-        Slot slot = containerScreen.getRawHoveredSlot();
+        Slot slot = ((io.github.seraphina.infinity_item_editor_re.mixin.AbstractContainerScreenAccessor) containerScreen)
+                .infinityItemEditorRe$getHoveredSlot().slot();
         if (slot == null) {
             return false;
         }

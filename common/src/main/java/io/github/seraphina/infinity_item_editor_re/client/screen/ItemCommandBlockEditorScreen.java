@@ -156,14 +156,17 @@ final class ItemCommandBlockEditorScreen extends CompatScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         EditorBackgrounds.render(guiGraphics, this.width, this.height);
         guiGraphics.centeredText(this.font, this.title, this.width / 2, 10, InfinityEditorButton.MAIN_COLOR);
         guiGraphics.item(this.commandStack, 20, 12);
         guiGraphics.itemDecorations(this.font, this.commandStack, 20, 12);
         guiGraphics.centeredText(this.font, Component.translatable(key("commandblock.target")),
                 this.width / 2, 26, InfinityEditorButton.ALT_COLOR);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         if (!this.status.getString().isEmpty()) {
             guiGraphics.centeredText(this.font, clippedStatus(), this.width / 2, this.height - 42, this.statusColor);
         }
@@ -173,7 +176,7 @@ final class ItemCommandBlockEditorScreen extends CompatScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override
@@ -188,7 +191,7 @@ final class ItemCommandBlockEditorScreen extends CompatScreen {
 
     private boolean isInventoryKey(int keyCode, int scanCode) {
         return this.minecraft != null
-                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0));
+                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0, false));
     }
 
     private boolean isCommandBoxFocused() {

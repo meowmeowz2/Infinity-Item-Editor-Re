@@ -134,7 +134,10 @@ class FixedDigitEditBox extends EditBox {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         if (!isVisible()) {
             return;
         }
@@ -190,14 +193,14 @@ class FixedDigitEditBox extends EditBox {
     }
 
     private void setDigitCursorPosition(int position) {
-        this.digitCursor = Mth.clamp(position, 0, this.digits - 1);
+        this.digitCursor = Math.clamp(position, 0, this.digits - 1);
         syncSuperCursor();
     }
 
     private void setFixedValue(int value) {
-        int clamped = Mth.clamp(value, this.minValue, this.maxValue);
+        int clamped = Math.clamp(value, this.minValue, this.maxValue);
         super.setValue(formatFixedValue(clamped));
-        this.digitCursor = Mth.clamp(this.digitCursor, 0, this.digits - 1);
+        this.digitCursor = Math.clamp(this.digitCursor, 0, this.digits - 1);
         syncSuperCursor();
     }
 

@@ -9,7 +9,8 @@
     "EditorRenderStateAccessor",
     "ConnectionAccessor",
     "CreativeModeInventoryScreenAccessor",
-    "SlotAccessor"
+    "SlotAccessor",
+    "AbstractContainerScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

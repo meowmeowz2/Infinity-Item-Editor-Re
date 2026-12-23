@@ -1,0 +1,12 @@
+package io.github.seraphina.infinity_item_editor_re.mixin;
+
+import net.minecraft.client.gui.components.SlotWidget;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Invoker;
+
+@Mixin(AbstractContainerScreen.class)
+public interface AbstractContainerScreenAccessor {
+    @Invoker("getHoveredSlot")
+    SlotWidget infinityItemEditorRe$getHoveredSlot();
+}

@@ -149,10 +149,13 @@ final class ItemJsonEditorScreen extends CompatScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         EditorBackgrounds.render(guiGraphics, this.width, this.height);
         guiGraphics.centeredText(this.font, this.title, this.width / 2, 12, InfinityEditorButton.MAIN_COLOR);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         if (!this.status.getString().isEmpty()) {
             guiGraphics.centeredText(this.font, clippedStatus(), this.width / 2, this.height - 40, this.statusColor);
         }
@@ -162,7 +165,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override
@@ -177,7 +180,7 @@ final class ItemJsonEditorScreen extends CompatScreen {
 
     private boolean isInventoryKey(int keyCode, int scanCode) {
         return this.minecraft != null
-                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0));
+                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0, false));
     }
 
     private boolean isJsonBoxFocused() {
@@ -655,7 +658,10 @@ final class ItemJsonEditorScreen extends CompatScreen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+            int mouseX = guiGraphics.mouseX();
+            int mouseY = guiGraphics.mouseY();
+            float partialTick = guiGraphics.partialTicks();
             if (this.text.isEmpty() && !isFocused()) {
                 guiGraphics.text(this.font, this.hint, getTextX(), getY() + innerPadding(), 0xFF697184, false);
                 return;

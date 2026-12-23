@@ -110,7 +110,10 @@ final class ArmorTrimEditorScreen extends CompatScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         this.lastMouseX = mouseX;
         this.lastMouseY = mouseY;
         TrimEditorLayout layout = layout();
@@ -122,7 +125,7 @@ final class ArmorTrimEditorScreen extends CompatScreen {
         renderPreview(guiGraphics, layout);
         renderControlPanel(guiGraphics, layout, mouseX, mouseY);
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         renderOpenDropdown(guiGraphics, layout, mouseX, mouseY);
 
         if (!this.status.getString().isEmpty()) {
@@ -132,7 +135,7 @@ final class ArmorTrimEditorScreen extends CompatScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override
@@ -219,8 +222,8 @@ final class ArmorTrimEditorScreen extends CompatScreen {
         int bottom = Math.max(top + 130, this.height - SCREEN_MARGIN);
         int usableWidth = Math.max(1, this.width - SCREEN_MARGIN * 2);
         int sideMax = Math.max(80, usableWidth / 3);
-        int leftWidth = Mth.clamp(this.width / 4, Math.min(118, sideMax), Math.min(184, sideMax));
-        int rightWidth = Mth.clamp(this.width / 4, Math.min(138, sideMax), Math.min(212, sideMax));
+        int leftWidth = Math.clamp(this.width / 4, Math.min(118, sideMax), Math.min(184, sideMax));
+        int rightWidth = Math.clamp(this.width / 4, Math.min(138, sideMax), Math.min(212, sideMax));
         int previewWidth = usableWidth - leftWidth - rightWidth - BUTTON_GAP * 2;
         if (previewWidth < 96) {
             int needed = 96 - previewWidth;
@@ -279,7 +282,7 @@ final class ArmorTrimEditorScreen extends CompatScreen {
         int listTop = y + 18;
         int listBottom = layout.bottom() - PANEL_PADDING;
         int visibleRows = Math.max(1, (listBottom - listTop) / TRIM_ROW_HEIGHT);
-        this.trimListScroll = Mth.clamp(this.trimListScroll, 0, Math.max(0, rows.size() - visibleRows));
+        this.trimListScroll = Math.clamp(this.trimListScroll, 0, Math.max(0, rows.size() - visibleRows));
 
         if (rows.isEmpty()) {
             drawClippedString(guiGraphics, Component.translatable(key("armortrim.no_trims")).getString(),
@@ -535,21 +538,21 @@ final class ArmorTrimEditorScreen extends CompatScreen {
 
     private int clampDropdownScroll(int scroll, int size) {
         int visibleRows = dropdownVisibleRows(size);
-        return Mth.clamp(scroll, 0, Math.max(0, size - visibleRows));
+        return Math.clamp(scroll, 0, Math.max(0, size - visibleRows));
     }
 
     private void scrollMaterialDropdown(int direction) {
         List<ArmorTrimMaterialEntry> materials = getMaterials();
         int visibleRows = dropdownVisibleRows(materials.size());
         int target = direction == 0 ? this.selectedMaterialIndex - visibleRows / 2 : this.materialDropdownScroll + direction;
-        this.materialDropdownScroll = Mth.clamp(target, 0, Math.max(0, materials.size() - visibleRows));
+        this.materialDropdownScroll = Math.clamp(target, 0, Math.max(0, materials.size() - visibleRows));
     }
 
     private void scrollPatternDropdown(int direction) {
         List<ArmorTrimPatternEntry> patterns = getPatterns();
         int visibleRows = dropdownVisibleRows(patterns.size());
         int target = direction == 0 ? this.selectedPatternIndex - visibleRows / 2 : this.patternDropdownScroll + direction;
-        this.patternDropdownScroll = Mth.clamp(target, 0, Math.max(0, patterns.size() - visibleRows));
+        this.patternDropdownScroll = Math.clamp(target, 0, Math.max(0, patterns.size() - visibleRows));
     }
 
     private void scrollTrimList(int direction) {
@@ -558,12 +561,12 @@ final class ArmorTrimEditorScreen extends CompatScreen {
         int listTop = layout.leftY() + PANEL_PADDING + 18;
         int listBottom = layout.bottom() - PANEL_PADDING;
         int visibleRows = Math.max(1, (listBottom - listTop) / TRIM_ROW_HEIGHT);
-        this.trimListScroll = Mth.clamp(this.trimListScroll + direction, 0, Math.max(0, rows.size() - visibleRows));
+        this.trimListScroll = Math.clamp(this.trimListScroll + direction, 0, Math.max(0, rows.size() - visibleRows));
     }
 
     private boolean isInventoryKey(int keyCode, int scanCode) {
         return this.minecraft != null
-                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0));
+                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0, false));
     }
 
     private void returnToLastScreen() {
@@ -776,10 +779,10 @@ final class ArmorTrimEditorScreen extends CompatScreen {
     private void clampSelection(List<ArmorTrimMaterialEntry> materials, List<ArmorTrimPatternEntry> patterns) {
         this.selectedMaterialIndex = materials.isEmpty()
                 ? 0
-                : Mth.clamp(this.selectedMaterialIndex, 0, materials.size() - 1);
+                : Math.clamp(this.selectedMaterialIndex, 0, materials.size() - 1);
         this.selectedPatternIndex = patterns.isEmpty()
                 ? 0
-                : Mth.clamp(this.selectedPatternIndex, 0, patterns.size() - 1);
+                : Math.clamp(this.selectedPatternIndex, 0, patterns.size() - 1);
     }
 
     private int findMaterialIndex(List<ArmorTrimMaterialEntry> materials, Identifier id) {
@@ -975,11 +978,11 @@ final class ArmorTrimEditorScreen extends CompatScreen {
     private void renderLivingEntity(GuiGraphicsExtractor guiGraphics, int left, int top, int right, int bottom, LivingEntity entity) {
         int height = Math.max(1, bottom - top);
         int scale = this.previewEntity == PREVIEW_ARMOR_STAND
-                ? Mth.clamp(height / 3, 24, 38)
-                : Mth.clamp(height / 2, 34, 48);
+                ? Math.clamp(height / 3, 24, 38)
+                : Math.clamp(height / 2, 34, 48);
         float yOffset = this.previewEntity == PREVIEW_ARMOR_STAND ? 0.05F : 0.0F;
-        InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, left, top, right, bottom,
-                scale, yOffset, this.lastMouseX, this.lastMouseY, entity);
+        net.minecraft.client.gui.components.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
+                guiGraphics, left, top, right, bottom, (float) scale, yOffset, entity);
     }
 
     private static boolean isArmorTrimApplicable(ItemStack stack) {

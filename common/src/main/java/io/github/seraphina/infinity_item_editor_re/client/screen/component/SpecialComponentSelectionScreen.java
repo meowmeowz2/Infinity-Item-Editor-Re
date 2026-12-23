@@ -99,13 +99,16 @@ public final class SpecialComponentSelectionScreen extends CompatScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         guiGraphics.fill(0, 0, this.width, this.height, 0xF0101113);
         guiGraphics.fill(0, 0, this.width, 1, InfinityEditorButton.MAIN_COLOR);
         guiGraphics.centeredText(this.font, this.title, this.width / 2, 12, InfinityEditorButton.MAIN_COLOR);
         guiGraphics.centeredText(this.font, Component.translatable(key("special_components.hint")),
                 this.width / 2, 56, 0xFFBFC9C4);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
 
         List<ComponentEditorDefinition> entries = filteredDefinitions();
         if (entries.isEmpty()) {
@@ -119,7 +122,7 @@ public final class SpecialComponentSelectionScreen extends CompatScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override

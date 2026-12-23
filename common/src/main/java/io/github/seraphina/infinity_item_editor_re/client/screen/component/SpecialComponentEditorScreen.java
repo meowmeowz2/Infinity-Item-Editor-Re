@@ -130,7 +130,10 @@ final class SpecialComponentEditorScreen extends CompatScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         guiGraphics.fill(0, 0, this.width, this.height, 0xF0101113);
         guiGraphics.fill(0, 0, this.width, 1, InfinityEditorButton.MAIN_COLOR);
         guiGraphics.centeredText(this.font,
@@ -155,14 +158,14 @@ final class SpecialComponentEditorScreen extends CompatScreen {
             guiGraphics.text(this.font, Component.literal(progress), this.width - this.font.width(progress) - 8, 34, 0xFFBFC9C4, false);
         }
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         if (!this.thisStatus.getString().isEmpty()) {
             guiGraphics.centeredText(this.font, clippedStatus(), this.width / 2, this.height - 42, this.thisStatusColor);
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override

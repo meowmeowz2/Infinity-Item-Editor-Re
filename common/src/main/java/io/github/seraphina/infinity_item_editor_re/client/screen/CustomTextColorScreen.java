@@ -67,10 +67,13 @@ final class CustomTextColorScreen extends CompatScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         EditorBackgrounds.render(guiGraphics, this.width, this.height);
         guiGraphics.fill((this.width - 42) / 2, 20, (this.width + 42) / 2, 42, 0xFF000000 | this.color);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         guiGraphics.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
         if (!this.status.getString().isEmpty()) {
             guiGraphics.centeredText(this.font, this.status, this.width / 2, this.height - 58, 0xFFFFD966);
