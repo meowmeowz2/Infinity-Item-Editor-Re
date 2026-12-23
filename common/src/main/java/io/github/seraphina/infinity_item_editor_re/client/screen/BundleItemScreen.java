@@ -74,7 +74,8 @@ final class BundleItemScreen extends ContainerScreen {
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ContainerInput clickType) {
+    protected void slotClicked(SlotWidget slotWidget, int slotId, int mouseButton, ContainerInput clickType) {
+        Slot slot = slotWidget == null ? null : slotWidget.slot();
         if (this.minecraft == null || this.minecraft.player == null) {
             return;
         }
@@ -98,18 +99,18 @@ final class BundleItemScreen extends ContainerScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         EditorBackgrounds.render(guiGraphics, this.width, this.height);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         renderSourceScrollBar(guiGraphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, -12566464, false);
         guiGraphics.text(this.font, this.sourceInventory.getSourceName(), this.inventoryLabelX, this.inventoryLabelY, -12566464, false);
         Component page = Component.translatable(key("bundle.page"),
@@ -171,7 +172,7 @@ final class BundleItemScreen extends ContainerScreen {
             returnToLastScreen();
             return true;
         }
-        return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+        return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers, false));
     }
 
     @Override
@@ -308,7 +309,7 @@ final class BundleItemScreen extends ContainerScreen {
 
     private boolean isInventoryKey(int keyCode, int scanCode) {
         return this.minecraft != null
-                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0));
+                && this.minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0, false));
     }
 
     private void returnToLastScreen() {

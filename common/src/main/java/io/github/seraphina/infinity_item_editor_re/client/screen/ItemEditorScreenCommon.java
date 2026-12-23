@@ -766,7 +766,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
             return;
         }
 
-        this.fireworkExplosionType = Math.clamp(FireworkExplosion.Shape.byId(NbtCompat.getByte(explosion, FIREWORK_TYPE_TAG)).getId(), 0, FIREWORK_EXPLOSION_TYPES - 1);
+        this.fireworkExplosionType = Math.clamp(FireworkExplosion.Shape.values()[Math.clamp((int) NbtCompat.getByte(explosion, FIREWORK_TYPE_TAG), 0, FireworkExplosion.Shape.values().length - 1)].getId(), 0, FIREWORK_EXPLOSION_TYPES - 1);
         this.fireworkFlicker = NbtCompat.getBoolean(explosion, FIREWORK_FLICKER_TAG);
         this.fireworkTrail = NbtCompat.getBoolean(explosion, FIREWORK_TRAIL_TAG);
 
@@ -1297,7 +1297,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
     }
 
     protected static int getFireworkRgb(DyeColor color) {
-        return color.getFireworkColor();
+        return FireworkExplosion.defaultFireworkTint(color);
     }
 
     protected static FireworkExplosion.Shape getFireworkShape(int type) {

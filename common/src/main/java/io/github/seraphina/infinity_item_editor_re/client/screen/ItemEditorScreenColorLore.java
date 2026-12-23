@@ -47,6 +47,7 @@ import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.WrittenBookItem;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.component.FireworkExplosion;
 import io.github.seraphina.infinity_item_editor_re.util.PotionCompat;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -174,7 +175,7 @@ protected void applyColorFromHex(boolean updateStatus) {
             colors++;
         }
 
-        int dyeRgb = dyeColor.getTextureDiffuseColor();
+        int dyeRgb = FireworkExplosion.defaultFireworkTint(dyeColor);
         int red = getRed(dyeRgb);
         int green = getGreen(dyeRgb);
         int blue = getBlue(dyeRgb);
@@ -217,7 +218,7 @@ protected void applyColorFromHex(boolean updateStatus) {
             int x = gridX + cellSize * (index % columns);
             int y = gridY + cellSize * (index / columns);
             if (isSidebarUi()) {
-                ModernUi.fillRounded(guiGraphics, x + 1, y + 1, x + cellSize - 1, y + cellSize - 1, 4, argb(210, dyeColor.getTextColor()));
+                ModernUi.fillRounded(guiGraphics, x + 1, y + 1, x + cellSize - 1, y + cellSize - 1, 4, argb(210, dyeTextColor(dyeColor)));
                 guiGraphics.fill(x + 3, y + 2, x + cellSize - 3, y + 3, ModernUi.alpha(0xFFFFFF, 45));
             } else {
                 guiGraphics.fill(x, y, x + cellSize, y + cellSize, argb(159, dyeColor.getTextColor()));
@@ -225,6 +226,14 @@ protected void applyColorFromHex(boolean updateStatus) {
             guiGraphics.item(new ItemStack(dyeItem(dyeColor)), x + (cellSize - ITEM_SIZE) / 2, y + (cellSize - ITEM_SIZE) / 2);
             index++;
         }
+    }
+
+    private static int dyeTextColor(DyeColor dyeColor) {
+        int rgb = FireworkExplosion.defaultFireworkTint(dyeColor);
+        int red = (rgb >> 16) & 0xFF;
+        int green = (rgb >> 8) & 0xFF;
+        int blue = rgb & 0xFF;
+        return (red * 299 + green * 587 + blue * 114) / 1000 >= 128 ? 0x000000 : 0xFFFFFF;
     }
 
     protected int dyeGridColumns() {

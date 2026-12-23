@@ -49,6 +49,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.WrittenBookItem;
 import io.github.seraphina.infinity_item_editor_re.util.PotionCompat;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -1767,8 +1768,8 @@ protected void addSelectedBannerPattern() {
             }
         }
 
-        if (stack.getItem() instanceof SpawnEggItem spawnEggItem) {
-            return spawnEggItem.getType(stack);
+        if (stack.getItem() instanceof SpawnEggItem) {
+            return TypedEntityData.getType(stack);
         }
         return null;
     }

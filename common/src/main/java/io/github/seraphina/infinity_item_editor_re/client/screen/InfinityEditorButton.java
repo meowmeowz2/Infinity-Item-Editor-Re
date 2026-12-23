@@ -57,8 +57,8 @@ public class InfinityEditorButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        updateHoverAmount(partialTick);
+    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+        updateHoverAmount(guiGraphics.partialTicks());
         if (Config.getItemGuiMode() == Config.ItemEditorUiMode.SIDEBAR) {
             renderSidebarWidget(guiGraphics);
             return;
@@ -75,7 +75,7 @@ public class InfinityEditorButton extends AbstractButton {
         guiGraphics.fill(x, y + height - 1, x + width, y + height, DARK_SHADE);
         guiGraphics.fill(x + width - 1, y, x + width, y + height, DARK_SHADE);
 
-        int textColor = this.active ? (this.isHoveredOrFocused() ? CONTRAST_COLOR : MAIN_COLOR) : DISABLED_COLOR;
+        int textColor = this.active ? (this.isHighlighted() ? CONTRAST_COLOR : MAIN_COLOR) : DISABLED_COLOR;
         renderCenteredModernText(guiGraphics, Minecraft.getInstance().font, x + 2, y, x + width - 2, y + height, textColor);
     }
 
