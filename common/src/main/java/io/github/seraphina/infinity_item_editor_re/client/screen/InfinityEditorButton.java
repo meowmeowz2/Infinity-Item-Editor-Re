@@ -84,7 +84,7 @@ public class InfinityEditorButton extends AbstractButton {
         int y = getY();
         int width = getWidth();
         int height = getHeight();
-        boolean highlighted = this.isHoveredOrFocused() && this.active;
+        boolean highlighted = this.isHighlighted() && this.active;
         if (width <= 16 || height <= 16) {
             ModernUi.fillToolPaletteCell(guiGraphics, x, y, x + width, y + height, highlighted, this.active);
         } else {
@@ -119,7 +119,7 @@ public class InfinityEditorButton extends AbstractButton {
     }
 
     private void updateHoverAmount(float partialTick) {
-        float target = this.active && this.isHoveredOrFocused() ? 1.0F : 0.0F;
+        float target = this.active && this.isHighlighted() ? 1.0F : 0.0F;
         float speed = 0.18F + Math.min(partialTick, 1.0F) * 0.12F;
         this.hoverAmount += (target - this.hoverAmount) * speed;
         if (Math.abs(this.hoverAmount - target) < 0.01F) {

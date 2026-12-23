@@ -221,7 +221,7 @@ protected void applyColorFromHex(boolean updateStatus) {
                 ModernUi.fillRounded(guiGraphics, x + 1, y + 1, x + cellSize - 1, y + cellSize - 1, 4, argb(210, dyeTextColor(dyeColor)));
                 guiGraphics.fill(x + 3, y + 2, x + cellSize - 3, y + 3, ModernUi.alpha(0xFFFFFF, 45));
             } else {
-                guiGraphics.fill(x, y, x + cellSize, y + cellSize, argb(159, dyeColor.getTextColor()));
+                guiGraphics.fill(x, y, x + cellSize, y + cellSize, argb(159, dyeTextColor(dyeColor)));
             }
             guiGraphics.item(new ItemStack(dyeItem(dyeColor)), x + (cellSize - ITEM_SIZE) / 2, y + (cellSize - ITEM_SIZE) / 2);
             index++;
