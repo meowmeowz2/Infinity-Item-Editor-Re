@@ -31,6 +31,12 @@ public final class ClientKeyMappings {
             CATEGORY
     );
 
+    public static final KeyMapping REFRESH_VOID_TAB = new KeyMapping(
+            "key." + ModSource.MODID + ".refresh_void_tab",
+            InputConstants.KEY_R,
+            CATEGORY
+    );
+
     private ClientKeyMappings() {
     }
 }
