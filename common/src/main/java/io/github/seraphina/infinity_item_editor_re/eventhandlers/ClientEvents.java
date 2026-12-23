@@ -146,8 +146,7 @@ public final class ClientEvents {
             return false;
         }
 
-        Slot slot = ((io.github.seraphina.infinity_item_editor_re.mixin.AbstractContainerScreenAccessor) containerScreen)
-                .infinityItemEditorRe$getHoveredSlot().slot();
+        Slot slot = getHoveredSlot(containerScreen);
         if (slot == null) {
             return false;
         }
@@ -177,8 +176,7 @@ public final class ClientEvents {
             return false;
         }
 
-        Slot slot = ((io.github.seraphina.infinity_item_editor_re.mixin.AbstractContainerScreenAccessor) containerScreen)
-                .infinityItemEditorRe$getHoveredSlot().slot();
+        Slot slot = getHoveredSlot(containerScreen);
         if (slot == null) {
             return false;
         }
@@ -191,6 +189,12 @@ public final class ClientEvents {
             return saveHoveredStack(minecraft, screen, slot);
         }
         return false;
+    }
+
+    private static Slot getHoveredSlot(AbstractContainerScreen<?> containerScreen) {
+        var hoveredSlot = ((io.github.seraphina.infinity_item_editor_re.mixin.AbstractContainerScreenAccessor) containerScreen)
+                .infinityItemEditorRe$getHoveredSlot();
+        return hoveredSlot == null ? null : hoveredSlot.slot();
     }
 
     private static boolean openHoveredSlotEditor(Minecraft minecraft, AbstractContainerScreen<?> containerScreen, Slot slot) {
