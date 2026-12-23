@@ -3,52 +3,30 @@ name: build
 on:
   push:
     branches: ['**']
+  pull_request:
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  detect:
-    runs-on: ubuntu-latest
-    outputs:
-      java: ${{ steps.detect.outputs.java }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: detect
-        name: Detect required Java for this branch
-        shell: bash
-        run: |
-          case "${{ github.ref_name }}" in
-            neoforge-*|fabric-1.21*) java=21 ;;
-            26.*)       java=25 ;;
-            *)          java=17 ;;
-          esac
-          echo "java=$java" >> "$GITHUB_OUTPUT"
-          echo "branch=${{ github.ref_name }} java=$java"
-
   build:
-    needs: detect
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out source
+        uses: actions/checkout@v4
 
-      - name: Set up JDK
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ needs.detect.outputs.java }}
-
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ github.ref_name }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle.properties', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-${{ github.ref_name }}-
-            ${{ runner.os }}-gradle-
+          java-version: '21'
+          cache: gradle
 
       - name: Build with Gradle
         shell: bash
@@ -57,30 +35,27 @@ jobs:
           bash gradlew build --no-daemon --console=plain > build.log 2>&1
           code=$?
           tail -n 200 build.log > build-tail.log
-          grep -nE 'error:' build.log | head -n 300 > compile-errors.txt
-          exit $code
+          grep -nE 'error:|Could not|FAILED|What went wrong' build.log | head -n 300 > compile-errors.txt || true
+          exit "$code"
 
-      - name: Show build tail
+      - name: Show build output on failure
         if: failure()
         run: cat build-tail.log
 
-      - name: Upload compile errors
+      - name: Upload build diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.ref_name }}-compile-errors
+          name: ${{ github.ref_name }}-${{ github.sha }}-build-errors
           path: |
             compile-errors.txt
             build-tail.log
           if-no-files-found: ignore
 
-      - name: Upload build jars
+      - name: Upload build JARs
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.ref_name }}-${{ github.sha }}-jars
-          path: |
-            build/libs/*.jar
-            fabric/build/libs/*.jar
-            neoforge/build/libs/*.jar
-            common/build/libs/*.jar
+          path: build/libs/*.jar
           if-no-files-found: error
