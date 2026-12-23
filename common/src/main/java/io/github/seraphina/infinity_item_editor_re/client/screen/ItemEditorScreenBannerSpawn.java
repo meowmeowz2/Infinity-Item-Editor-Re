@@ -185,11 +185,11 @@ protected void addSelectedBannerPattern() {
     protected void setBannerPatternScroll(int value) {
         List<BannerPatternEntry> patterns = getFilteredBannerPatterns();
         int maxScroll = Math.max(0, patterns.size() - BANNER_PATTERN_ROWS);
-        this.bannerPatternScroll = Mth.clamp(value, 0, maxScroll);
+        this.bannerPatternScroll = Math.clamp(value, 0, maxScroll);
         clampBannerPatternSelection(patterns);
         if (!patterns.isEmpty()) {
             int lastVisible = Math.min(patterns.size() - 1, this.bannerPatternScroll + BANNER_PATTERN_ROWS - 1);
-            this.selectedBannerPatternIndex = Mth.clamp(this.selectedBannerPatternIndex, this.bannerPatternScroll, lastVisible);
+            this.selectedBannerPatternIndex = Math.clamp(this.selectedBannerPatternIndex, this.bannerPatternScroll, lastVisible);
         }
     }
 
@@ -204,7 +204,7 @@ protected void addSelectedBannerPattern() {
         } else if (this.selectedBannerPatternIndex >= this.bannerPatternScroll + BANNER_PATTERN_ROWS) {
             this.bannerPatternScroll = this.selectedBannerPatternIndex - BANNER_PATTERN_ROWS + 1;
         }
-        this.bannerPatternScroll = Mth.clamp(this.bannerPatternScroll, 0, Math.max(0, patterns.size() - BANNER_PATTERN_ROWS));
+        this.bannerPatternScroll = Math.clamp(this.bannerPatternScroll, 0, Math.max(0, patterns.size() - BANNER_PATTERN_ROWS));
     }
 
     protected void clampBannerPatternSelection(List<BannerPatternEntry> patterns) {
@@ -214,8 +214,8 @@ protected void addSelectedBannerPattern() {
             return;
         }
 
-        this.selectedBannerPatternIndex = Mth.clamp(this.selectedBannerPatternIndex, 0, patterns.size() - 1);
-        this.bannerPatternScroll = Mth.clamp(this.bannerPatternScroll, 0, Math.max(0, patterns.size() - BANNER_PATTERN_ROWS));
+        this.selectedBannerPatternIndex = Math.clamp(this.selectedBannerPatternIndex, 0, patterns.size() - 1);
+        this.bannerPatternScroll = Math.clamp(this.bannerPatternScroll, 0, Math.max(0, patterns.size() - BANNER_PATTERN_ROWS));
     }
 
     protected int getBannerPatternRowY(int row) {
@@ -449,11 +449,11 @@ protected void addSelectedBannerPattern() {
     protected void setPotterySherdScroll(int value) {
         List<PotterySherdEntry> sherds = getFilteredPotterySherds();
         int maxScroll = Math.max(0, sherds.size() - POTTERY_SHERD_ROWS);
-        this.potterySherdScroll = Mth.clamp(value, 0, maxScroll);
+        this.potterySherdScroll = Math.clamp(value, 0, maxScroll);
         clampPotterySherdSelection(sherds);
         if (!sherds.isEmpty()) {
             int lastVisible = Math.min(sherds.size() - 1, this.potterySherdScroll + POTTERY_SHERD_ROWS - 1);
-            this.selectedPotterySherdIndex = Mth.clamp(this.selectedPotterySherdIndex, this.potterySherdScroll, lastVisible);
+            this.selectedPotterySherdIndex = Math.clamp(this.selectedPotterySherdIndex, this.potterySherdScroll, lastVisible);
         }
     }
 
@@ -468,7 +468,7 @@ protected void addSelectedBannerPattern() {
         } else if (this.selectedPotterySherdIndex >= this.potterySherdScroll + POTTERY_SHERD_ROWS) {
             this.potterySherdScroll = this.selectedPotterySherdIndex - POTTERY_SHERD_ROWS + 1;
         }
-        this.potterySherdScroll = Mth.clamp(this.potterySherdScroll, 0, Math.max(0, sherds.size() - POTTERY_SHERD_ROWS));
+        this.potterySherdScroll = Math.clamp(this.potterySherdScroll, 0, Math.max(0, sherds.size() - POTTERY_SHERD_ROWS));
     }
 
     protected void clampPotterySherdSelection(List<PotterySherdEntry> sherds) {
@@ -478,8 +478,8 @@ protected void addSelectedBannerPattern() {
             return;
         }
 
-        this.selectedPotterySherdIndex = Mth.clamp(this.selectedPotterySherdIndex, 0, sherds.size() - 1);
-        this.potterySherdScroll = Mth.clamp(this.potterySherdScroll, 0, Math.max(0, sherds.size() - POTTERY_SHERD_ROWS));
+        this.selectedPotterySherdIndex = Math.clamp(this.selectedPotterySherdIndex, 0, sherds.size() - 1);
+        this.potterySherdScroll = Math.clamp(this.potterySherdScroll, 0, Math.max(0, sherds.size() - POTTERY_SHERD_ROWS));
     }
 
     protected int getPotterySherdRowY(int row) {
@@ -1636,17 +1636,17 @@ protected void addSelectedBannerPattern() {
     protected void setSpawnEggEntityScroll(int value) {
         List<SpawnEggEntityEntry> entities = getFilteredSpawnEggEntities();
         int maxScroll = Math.max(0, entities.size() - SPAWN_EGG_ENTITY_ROWS);
-        this.spawnEggEntityScroll = Mth.clamp(value, 0, maxScroll);
+        this.spawnEggEntityScroll = Math.clamp(value, 0, maxScroll);
         clampSpawnEggEntitySelection(entities);
         if (!entities.isEmpty()) {
             int lastVisible = Math.min(entities.size() - 1, this.spawnEggEntityScroll + SPAWN_EGG_ENTITY_ROWS - 1);
-            this.selectedSpawnEggEntityIndex = Mth.clamp(this.selectedSpawnEggEntityIndex, this.spawnEggEntityScroll, lastVisible);
+            this.selectedSpawnEggEntityIndex = Math.clamp(this.selectedSpawnEggEntityIndex, this.spawnEggEntityScroll, lastVisible);
         }
     }
 
     protected void setSpawnEggTagScroll(int value) {
         int maxScroll = Math.max(0, getSpawnEggTagRows().size() - SPAWN_EGG_TAG_ROWS);
-        this.spawnEggTagScroll = Mth.clamp(value, 0, maxScroll);
+        this.spawnEggTagScroll = Math.clamp(value, 0, maxScroll);
     }
 
     protected void cycleSelectedSpawnEggEntity(int direction) {
@@ -1672,7 +1672,7 @@ protected void addSelectedBannerPattern() {
         } else if (this.selectedSpawnEggEntityIndex >= this.spawnEggEntityScroll + SPAWN_EGG_ENTITY_ROWS) {
             this.spawnEggEntityScroll = this.selectedSpawnEggEntityIndex - SPAWN_EGG_ENTITY_ROWS + 1;
         }
-        this.spawnEggEntityScroll = Mth.clamp(this.spawnEggEntityScroll, 0, Math.max(0, entities.size() - SPAWN_EGG_ENTITY_ROWS));
+        this.spawnEggEntityScroll = Math.clamp(this.spawnEggEntityScroll, 0, Math.max(0, entities.size() - SPAWN_EGG_ENTITY_ROWS));
     }
 
     protected void clampSpawnEggEntitySelection(List<SpawnEggEntityEntry> entities) {
@@ -1682,8 +1682,8 @@ protected void addSelectedBannerPattern() {
             return;
         }
 
-        this.selectedSpawnEggEntityIndex = Mth.clamp(this.selectedSpawnEggEntityIndex, 0, entities.size() - 1);
-        this.spawnEggEntityScroll = Mth.clamp(this.spawnEggEntityScroll, 0, Math.max(0, entities.size() - SPAWN_EGG_ENTITY_ROWS));
+        this.selectedSpawnEggEntityIndex = Math.clamp(this.selectedSpawnEggEntityIndex, 0, entities.size() - 1);
+        this.spawnEggEntityScroll = Math.clamp(this.spawnEggEntityScroll, 0, Math.max(0, entities.size() - SPAWN_EGG_ENTITY_ROWS));
     }
 
     protected int getSpawnEggEntityRowY(int row) {

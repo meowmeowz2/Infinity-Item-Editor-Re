@@ -110,7 +110,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
     }
 
     protected int sidebarWidth() {
-        return Mth.clamp(this.width / 5, SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX);
+        return Math.clamp(this.width / 5, SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX);
     }
 
     protected int contentLeft() {
@@ -151,12 +151,12 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
             return x;
         }
 
-        return Mth.clamp(x, safeLeft(), Math.max(safeLeft(), safeRight() - width));
+        return Math.clamp(x, safeLeft(), Math.max(safeLeft(), safeRight() - width));
     }
 
     protected int contentLimitedWidth(int preferred, int minWidth, int margin) {
         int available = isSidebarUi() ? contentWidth() - margin * 2 : this.width - margin * 2;
-        return Mth.clamp(preferred, Math.min(minWidth, Math.max(1, available)), Math.max(1, available));
+        return Math.clamp(preferred, Math.min(minWidth, Math.max(1, available)), Math.max(1, available));
     }
 
     protected int editorControlLeft() {
@@ -230,7 +230,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
             return Math.max(48, maxRight - sidebarItemFieldX());
         }
 
-        return Mth.clamp(maxRight - sidebarItemFieldX(), 96, 240);
+        return Math.clamp(maxRight - sidebarItemFieldX(), 96, 240);
     }
 
     protected int sidebarItemCoreHeight() {
@@ -264,7 +264,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
 
         int maxBottom = sidebarBottomButtonY() - 8;
         int maxLines = (maxBottom - sidebarItemNameY() - 76) / 26;
-        return Mth.clamp(Math.min(this.loreValues.size() + 1, maxLines), 0, 6);
+        return Math.clamp(Math.min(this.loreValues.size() + 1, maxLines), 0, 6);
     }
 
     protected boolean canShowSidebarLoreButton() {
@@ -309,12 +309,12 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
     protected int sidebarBottomButtonWidth(int count, int gap) {
         int availableWidth = Math.max(24, this.width - contentLeft() - 32);
         int fittedWidth = (availableWidth - (count - 1) * gap) / count;
-        return Mth.clamp(fittedWidth, 24, 66);
+        return Math.clamp(fittedWidth, 24, 66);
     }
 
     protected int sidebarBottomStartX(int count, int buttonWidth, int gap) {
         int totalWidth = count * buttonWidth + (count - 1) * gap;
-        return Mth.clamp(contentMidX() - totalWidth / 2, contentLeft() + 16, this.width - 16 - totalWidth);
+        return Math.clamp(contentMidX() - totalWidth / 2, contentLeft() + 16, this.width - 16 - totalWidth);
     }
 
     protected int sidebarItemDropButtonX() {
@@ -368,7 +368,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
         }
 
         int maxWidth = Math.max(1, Math.min(176, contentWidth() - 20));
-        return Mth.clamp(contentWidth() / 4, Math.min(132, maxWidth), maxWidth);
+        return Math.clamp(contentWidth() / 4, Math.min(132, maxWidth), maxWidth);
     }
 
     protected int potterySherdListX() {
@@ -381,7 +381,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
         }
 
         int maxWidth = Math.max(1, Math.min(210, contentWidth() - 20));
-        return Mth.clamp(contentWidth() / 4, Math.min(150, maxWidth), maxWidth);
+        return Math.clamp(contentWidth() / 4, Math.min(150, maxWidth), maxWidth);
     }
 
     protected int spawnEggEntityListX() {
@@ -394,7 +394,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
         }
 
         int maxWidth = Math.max(1, Math.min(210, contentWidth() - 20));
-        return Mth.clamp(contentWidth() / 4, Math.min(150, maxWidth), maxWidth);
+        return Math.clamp(contentWidth() / 4, Math.min(150, maxWidth), maxWidth);
     }
 
     protected int rightControlsX(int width, int listX, int listWidth) {
@@ -405,7 +405,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
         int rightAligned = safeRight() - width;
         int afterList = listX + listWidth + SIDEBAR_CONTENT_GAP;
         int x = afterList <= rightAligned ? rightAligned : Math.max(safeLeft(), rightAligned);
-        return Mth.clamp(x, safeLeft(), Math.max(safeLeft(), safeRight() - width));
+        return Math.clamp(x, safeLeft(), Math.max(safeLeft(), safeRight() - width));
     }
 
     protected int nbtEditorWidth() {
@@ -766,7 +766,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
             return;
         }
 
-        this.fireworkExplosionType = Mth.clamp(FireworkExplosion.Shape.byId(NbtCompat.getByte(explosion, FIREWORK_TYPE_TAG)).getId(), 0, FIREWORK_EXPLOSION_TYPES - 1);
+        this.fireworkExplosionType = Math.clamp(FireworkExplosion.Shape.byId(NbtCompat.getByte(explosion, FIREWORK_TYPE_TAG)).getId(), 0, FIREWORK_EXPLOSION_TYPES - 1);
         this.fireworkFlicker = NbtCompat.getBoolean(explosion, FIREWORK_FLICKER_TAG);
         this.fireworkTrail = NbtCompat.getBoolean(explosion, FIREWORK_TRAIL_TAG);
 
@@ -787,7 +787,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
             return;
         }
 
-        this.selectedContainerSlot = Mth.clamp(this.selectedContainerSlot, 0, getContainerSelectableSize(stack) - 1);
+        this.selectedContainerSlot = Math.clamp(this.selectedContainerSlot, 0, getContainerSelectableSize(stack) - 1);
         this.containerSlotNbtValue = getContainerSlotNbt(getContainerSlotItem(this.selectedContainerSlot));
     }
 
@@ -886,11 +886,11 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
             return;
         }
         float perc = (float) ((mouseY - loreScrollTop()) / (double) loreScrollHeight());
-        setLoreScroll(Mth.clamp(Math.round(max * perc), 0, max));
+        setLoreScroll(Math.clamp(Math.round(max * perc), 0, max));
     }
 
     protected void setLoreScroll(int value) {
-        int clamped = Mth.clamp(value, 0, Math.max(0, this.loreValues.size() - loreLineSpaces()));
+        int clamped = Math.clamp(value, 0, Math.max(0, this.loreValues.size() - loreLineSpaces()));
         if (this.loreScroll != clamped) {
             this.loreScroll = clamped;
             rebuildWidgets();
@@ -1228,7 +1228,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
 
     protected int getBookGeneration() {
         CompoundTag tag = ItemStackNbt.get(this.previewStack);
-        return tag == null ? 0 : Mth.clamp(NbtCompat.getInt(tag, BOOK_GENERATION_TAG), 0, MAX_BOOK_GENERATION);
+        return tag == null ? 0 : Math.clamp(NbtCompat.getInt(tag, BOOK_GENERATION_TAG), 0, MAX_BOOK_GENERATION);
     }
 
     protected int getBookPageCount() {
@@ -1254,7 +1254,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
         if (fireworks == null) {
             return 1;
         }
-        return Mth.clamp(NbtCompat.getByte(fireworks, FIREWORK_FLIGHT_TAG), 1, MAX_FIREWORK_FLIGHT);
+        return Math.clamp(NbtCompat.getByte(fireworks, FIREWORK_FLIGHT_TAG), 1, MAX_FIREWORK_FLIGHT);
     }
 
     protected int getFireworkExplosionCount() {
@@ -1282,7 +1282,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
     }
 
     protected Component getFireworkTypeName(int type) {
-        return Component.translatable(key("firework.type." + Mth.clamp(type, 0, FIREWORK_EXPLOSION_TYPES - 1)));
+        return Component.translatable(key("firework.type." + Math.clamp(type, 0, FIREWORK_EXPLOSION_TYPES - 1)));
     }
 
     protected Component getFireworkFadeColorText() {
@@ -1301,7 +1301,7 @@ protected void updateMouseDistance(int mouseX, int mouseY) {
     }
 
     protected static FireworkExplosion.Shape getFireworkShape(int type) {
-        return FIREWORK_SHAPES[Mth.clamp(type, 0, FIREWORK_SHAPES.length - 1)];
+        return FIREWORK_SHAPES[Math.clamp(type, 0, FIREWORK_SHAPES.length - 1)];
     }
 
     protected static int getNearestFireworkDyeColorId(int rgb) {

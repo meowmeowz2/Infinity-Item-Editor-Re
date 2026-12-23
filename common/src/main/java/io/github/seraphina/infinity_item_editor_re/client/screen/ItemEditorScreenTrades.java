@@ -111,7 +111,7 @@ abstract class ItemEditorScreenTrades extends ItemEditorScreenBannerSpawn {
         if (!NbtCompat.contains(villagerData, VILLAGER_LEVEL_TAG, NbtCompat.TAG_ANY_NUMERIC)) {
             villagerData.putInt(VILLAGER_LEVEL_TAG, DEFAULT_VILLAGER_LEVEL);
         } else {
-            villagerData.putInt(VILLAGER_LEVEL_TAG, Mth.clamp(NbtCompat.getInt(villagerData, VILLAGER_LEVEL_TAG), 1, 5));
+            villagerData.putInt(VILLAGER_LEVEL_TAG, Math.clamp(NbtCompat.getInt(villagerData, VILLAGER_LEVEL_TAG), 1, 5));
         }
         entityTag.put(VILLAGER_DATA_TAG, villagerData);
     }
@@ -145,9 +145,9 @@ abstract class ItemEditorScreenTrades extends ItemEditorScreenBannerSpawn {
             return;
         }
 
-        int removedIndex = Mth.clamp(index, 0, recipes.size() - 1);
+        int removedIndex = Math.clamp(index, 0, recipes.size() - 1);
         recipes.remove(removedIndex);
-        this.selectedTradeIndex = Mth.clamp(removedIndex, 0, Math.max(0, recipes.size() - 1));
+        this.selectedTradeIndex = Math.clamp(removedIndex, 0, Math.max(0, recipes.size() - 1));
         putVillagerTradeRecipes(recipes);
         readTradeFieldsFromStack(this.previewStack);
         this.status = Component.translatable(messageKey("editor_trade_removed"), removedIndex + 1);
@@ -247,7 +247,7 @@ abstract class ItemEditorScreenTrades extends ItemEditorScreenBannerSpawn {
             return;
         }
 
-        this.selectedTradeIndex = Mth.clamp(index, 0, trades.size() - 1);
+        this.selectedTradeIndex = Math.clamp(index, 0, trades.size() - 1);
         this.selectedTradeSlot = TRADE_SLOT_FIRST_BUY;
         this.activePanel = Panel.TRADE;
         this.status = Component.empty();
@@ -261,14 +261,14 @@ abstract class ItemEditorScreenTrades extends ItemEditorScreenBannerSpawn {
             return;
         }
 
-        this.selectedTradeIndex = Mth.clamp(index, 0, trades.size() - 1);
+        this.selectedTradeIndex = Math.clamp(index, 0, trades.size() - 1);
         scrollTradeSelectionIntoView(trades);
         readTradeFieldsFromStack(this.previewStack);
         rebuildWidgets();
     }
 
     protected void selectTradeSlot(int slot) {
-        this.selectedTradeSlot = Mth.clamp(slot, 0, TRADE_SLOT_COUNT - 1);
+        this.selectedTradeSlot = Math.clamp(slot, 0, TRADE_SLOT_COUNT - 1);
         readTradeFieldsFromStack(this.previewStack);
         rebuildWidgets();
     }
@@ -284,7 +284,7 @@ abstract class ItemEditorScreenTrades extends ItemEditorScreenBannerSpawn {
         }
 
         clampTradeSelection(trades);
-        int clampedSlot = Mth.clamp(slot, 0, TRADE_SLOT_COUNT - 1);
+        int clampedSlot = Math.clamp(slot, 0, TRADE_SLOT_COUNT - 1);
         this.selectedTradeSlot = clampedSlot;
         ItemStack slotStack = getTradeSlotItem(NbtCompat.getCompound(trades, this.selectedTradeIndex), clampedSlot);
         MinecraftCompat.setScreen(this.minecraft, new ItemEditorScreen(slotStack, (ItemEditorScreen) this, this.selectedTradeIndex, clampedSlot));
@@ -317,8 +317,8 @@ abstract class ItemEditorScreenTrades extends ItemEditorScreenBannerSpawn {
             return;
         }
 
-        int clampedIndex = Mth.clamp(tradeIndex, 0, recipes.size() - 1);
-        int clampedSlot = Mth.clamp(slot, 0, TRADE_SLOT_COUNT - 1);
+        int clampedIndex = Math.clamp(tradeIndex, 0, recipes.size() - 1);
+        int clampedSlot = Math.clamp(slot, 0, TRADE_SLOT_COUNT - 1);
         CompoundTag recipe = NbtCompat.getCompound(recipes, clampedIndex).copy();
         putTradeSlotItem(recipe, clampedSlot, stack);
         recipes.set(clampedIndex, recipe);
@@ -585,7 +585,7 @@ abstract class ItemEditorScreenTrades extends ItemEditorScreenBannerSpawn {
 
     protected int getSingleTradeSlotX(int slot) {
         if (isSidebarUi()) {
-            int spacing = Mth.clamp(contentWidth() / 4, 58, 92);
+            int spacing = Math.clamp(contentWidth() / 4, 58, 92);
             int center = contentMidX();
             return switch (slot) {
                 case TRADE_SLOT_SECOND_BUY -> center - 8;
@@ -616,21 +616,21 @@ abstract class ItemEditorScreenTrades extends ItemEditorScreenBannerSpawn {
     }
 
     protected void clampTradeSelection(ListTag trades) {
-        this.selectedTradeSlot = Mth.clamp(this.selectedTradeSlot, 0, TRADE_SLOT_COUNT - 1);
+        this.selectedTradeSlot = Math.clamp(this.selectedTradeSlot, 0, TRADE_SLOT_COUNT - 1);
         if (trades.isEmpty()) {
             this.selectedTradeIndex = 0;
             this.tradeScroll = 0;
             return;
         }
 
-        this.selectedTradeIndex = Mth.clamp(this.selectedTradeIndex, 0, trades.size() - 1);
-        this.tradeScroll = Mth.clamp(this.tradeScroll, 0, Math.max(0, trades.size() - TRADE_ROWS));
+        this.selectedTradeIndex = Math.clamp(this.selectedTradeIndex, 0, trades.size() - 1);
+        this.tradeScroll = Math.clamp(this.tradeScroll, 0, Math.max(0, trades.size() - TRADE_ROWS));
         scrollTradeSelectionIntoView(trades);
     }
 
     protected void setTradeScroll(int value) {
         ListTag trades = getVillagerTradeRecipes();
-        this.tradeScroll = Mth.clamp(value, 0, Math.max(0, trades.size() - TRADE_ROWS));
+        this.tradeScroll = Math.clamp(value, 0, Math.max(0, trades.size() - TRADE_ROWS));
     }
 
     protected void scrollTradeSelectionIntoView(ListTag trades) {
@@ -644,7 +644,7 @@ abstract class ItemEditorScreenTrades extends ItemEditorScreenBannerSpawn {
         } else if (this.selectedTradeIndex >= this.tradeScroll + TRADE_ROWS) {
             this.tradeScroll = this.selectedTradeIndex - TRADE_ROWS + 1;
         }
-        this.tradeScroll = Mth.clamp(this.tradeScroll, 0, Math.max(0, trades.size() - TRADE_ROWS));
+        this.tradeScroll = Math.clamp(this.tradeScroll, 0, Math.max(0, trades.size() - TRADE_ROWS));
     }
 
     protected int getTradeRowY(int row) {

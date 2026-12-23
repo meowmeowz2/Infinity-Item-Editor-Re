@@ -101,7 +101,7 @@ protected void applyColorFromHex(boolean updateStatus) {
     protected void setColorComponent(int shift, int value) {
         int color = getEditorColor();
         color &= ~(0xFF << shift);
-        color |= (Mth.clamp(value, 0, 255) << shift);
+        color |= (Math.clamp(value, 0, 255) << shift);
         setEditorColor(color);
         syncColorControlsFromStack();
     }
@@ -337,21 +337,21 @@ protected void applyColorFromHex(boolean updateStatus) {
         int gridX = getLorePainterGridX();
         int gridY = getLorePainterGridY();
         if (isMouseIn(mouseX, mouseY, gridX, gridY, getLorePainterSizeX(), getLorePainterSizeY())) {
-            int x = Mth.clamp(((int) mouseX - gridX) / 9, 0, this.lorePainterWidth - 1);
-            int y = Mth.clamp(((int) mouseY - gridY) / 9, 0, this.lorePainterHeight - 1);
+            int x = Math.clamp(((int) mouseX - gridX) / 9, 0, this.lorePainterWidth - 1);
+            int y = Math.clamp(((int) mouseY - gridY) / 9, 0, this.lorePainterHeight - 1);
             this.lorePainterRows.get(y).set(x, this.currentLorePixel.copy());
             return;
         }
 
         if (isMouseIn(mouseX, mouseY, 0, 0, LoreSymbol.values().length * 9, 9)) {
-            int index = Mth.clamp((int) mouseX / 9, 0, LoreSymbol.values().length - 1);
+            int index = Math.clamp((int) mouseX / 9, 0, LoreSymbol.values().length - 1);
             this.currentLorePixel.symbol = LoreSymbol.values()[index];
             return;
         }
 
         int colorX = getLorePainterColorX();
         if (isMouseIn(mouseX, mouseY, colorX, 0, DyeColor.values().length * 9, 9)) {
-            int index = Mth.clamp(((int) mouseX - colorX) / 9, 0, DyeColor.values().length - 1);
+            int index = Math.clamp(((int) mouseX - colorX) / 9, 0, DyeColor.values().length - 1);
             this.currentLorePixel.color = DyeColor.values()[index];
         }
     }

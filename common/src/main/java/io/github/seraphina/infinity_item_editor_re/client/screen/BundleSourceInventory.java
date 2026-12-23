@@ -61,7 +61,7 @@ final class BundleSourceInventory extends Inventory {
             setScrollOffset(0);
             return;
         }
-        setScrollOffset((int) Math.round(Mth.clamp(ratio, 0.0D, 1.0D) * max));
+        setScrollOffset((int) Math.round(Math.clamp(ratio, 0.0D, 1.0D) * max));
     }
 
     int getScrollOffset() {
@@ -97,7 +97,7 @@ final class BundleSourceInventory extends Inventory {
     }
 
     private void setScrollOffset(int offset) {
-        this.scrollOffset = Mth.clamp(offset, 0, maxScrollOffset());
+        this.scrollOffset = Math.clamp(offset, 0, maxScrollOffset());
         applyVisibleItems();
     }
 

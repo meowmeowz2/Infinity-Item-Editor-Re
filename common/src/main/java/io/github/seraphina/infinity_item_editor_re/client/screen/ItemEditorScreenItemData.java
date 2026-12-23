@@ -132,7 +132,7 @@ protected void applySignToStack() {
         }
 
         CompoundTag tag = ItemStackNbt.getOrCreate(this.previewStack);
-        int current = Mth.clamp(NbtCompat.getInt(tag, BOOK_GENERATION_TAG), 0, MAX_BOOK_GENERATION);
+        int current = Math.clamp(NbtCompat.getInt(tag, BOOK_GENERATION_TAG), 0, MAX_BOOK_GENERATION);
         int next = Mth.positiveModulo(current + 1, MAX_BOOK_GENERATION + 1);
         if (next == 0) {
             tag.remove(BOOK_GENERATION_TAG);
@@ -207,7 +207,7 @@ protected void applySignToStack() {
         int generation = 0;
         boolean resolved = false;
         if (this.rememberedSignedBookData != null) {
-            generation = Mth.clamp(NbtCompat.getInt(this.rememberedSignedBookData, BOOK_GENERATION_TAG), 0, MAX_BOOK_GENERATION);
+            generation = Math.clamp(NbtCompat.getInt(this.rememberedSignedBookData, BOOK_GENERATION_TAG), 0, MAX_BOOK_GENERATION);
             resolved = NbtCompat.getBoolean(this.rememberedSignedBookData, BOOK_RESOLVED_TAG);
         }
 
@@ -904,7 +904,7 @@ protected void applySignToStack() {
     }
 
     protected void clampSelectedContainerSlot() {
-        this.selectedContainerSlot = Mth.clamp(this.selectedContainerSlot, 0, getContainerSelectableSize(this.previewStack) - 1);
+        this.selectedContainerSlot = Math.clamp(this.selectedContainerSlot, 0, getContainerSelectableSize(this.previewStack) - 1);
     }
 
     protected int getContainerPageStart() {
